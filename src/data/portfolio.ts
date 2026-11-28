@@ -269,7 +269,6 @@ export const experiences: ExperienceItem[] = [
 export const projects: ProjectItem[] = [
   {
     id: "multi-agent-cad",
-    codePrivate: true,
     title: "Can small open source models write CAD?",
     category: "Applied LLMs",
     isFeatured: true,

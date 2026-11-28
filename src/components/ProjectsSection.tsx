@@ -2,6 +2,7 @@ import React from "react";
 import { ArrowUpRight, Lock } from "lucide-react";
 import { SectionHeader } from "@/components/SectionHeader";
 import { CadModelChips, CadResults } from "@/components/CadResults";
+import { CadWalkthrough } from "@/components/CadWalkthrough";
 import { projects, type ProjectItem } from "@/data/portfolio";
 
 /** "Reasoning agent: works out…" → ["Reasoning agent", "works out…"] */
@@ -138,6 +139,7 @@ export function ProjectsSection() {
               </dl>
             </div>
 
+            {project.id === "multi-agent-cad" && <CadWalkthrough />}
             {project.id === "multi-agent-cad" && <CadResults />}
           </article>
         ))}
