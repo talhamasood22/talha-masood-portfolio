@@ -4,7 +4,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { Mail, Send } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { formSubjects, personalInfo } from "@/data/portfolio";
+
+interface ContactFormProps {
+  email: string;
+  subjects: string[];
+}
 
 const EMPTY_FORM = { name: "", company: "", subject: "", message: "" };
 const MESSAGE_MAX = 2000;
@@ -17,7 +21,7 @@ const fieldStyles =
  * Writes an email draft from the form and hands it to the visitor's mail app.
  * Nothing is transmitted from this page.
  */
-export function ContactForm() {
+export function ContactForm({ email, subjects }: ContactFormProps) {
   const [draftHref, setDraftHref] = useState<string | null>(null);
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [announcement, setAnnouncement] = useState("");
@@ -49,7 +53,7 @@ export function ContactForm() {
       ? `subject=${encodeURIComponent(formData.subject)}&`
       : "";
 
-    const mailto = `mailto:${personalInfo.email}?${subject}body=${encodeURIComponent(
+    const mailto = `mailto:${email}?${subject}body=${encodeURIComponent(
       body
     )}`;
 
@@ -84,10 +88,10 @@ export function ContactForm() {
           <p className="mt-1.5 text-small text-muted">
             If your mail app did not open, use the button below, or write to{" "}
             <a
-              href={`mailto:${personalInfo.email}`}
+              href={`mailto:${email}`}
               className="focus-ring rounded text-accent underline underline-offset-2"
             >
-              {personalInfo.email}
+              {email}
             </a>{" "}
             directly.
           </p>
@@ -151,7 +155,7 @@ export function ContactForm() {
               htmlFor="contact-subject"
               className="mb-1.5 block text-small font-medium text-ink"
             >
-                              Subject
+              Subject
             </label>
             <input
               id="contact-subject"
@@ -165,7 +169,7 @@ export function ContactForm() {
               className={fieldStyles}
             />
             <datalist id={SUBJECTS_ID}>
-              {formSubjects.map((subject) => (
+              {subjects.map((subject) => (
                 <option key={subject} value={subject} />
               ))}
             </datalist>
@@ -176,7 +180,7 @@ export function ContactForm() {
               htmlFor="contact-message"
               className="mb-1.5 block text-small font-medium text-ink"
             >
-                              Message
+              Message
             </label>
             <textarea
               id="contact-message"

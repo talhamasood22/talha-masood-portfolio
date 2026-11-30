@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import Link from "next/link";
 import { Download, Menu, X } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons";
-import { NAV_ITEMS, personalInfo } from "@/data/portfolio";
+import type { NavItem } from "@/data/portfolio";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { track } from "@vercel/analytics";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,15 @@ const noopSubscribe = () => () => {};
 /** Section links point at the home page, so they also work from the 404. */
 const toHome = (href: string) => (href.startsWith("#") ? `/${href}` : href);
 
+export interface SiteHeaderProps {
+  navItems: NavItem[];
+  name: string;
+  title: string;
+  resumeUrl: string;
+  github: string;
+  linkedin: string;
+}
+
 /**
  * The site masthead.
  *
@@ -27,7 +36,14 @@ const toHome = (href: string) => (href.startsWith("#") ? `/${href}` : href);
  * globals.css). Docking is a single boolean from an IntersectionObserver, so
  * nothing is measured or positioned on scroll frames.
  */
-export function SiteHeader() {
+export function SiteHeader({
+  navItems,
+  name: personName,
+  title: personTitle,
+  resumeUrl,
+  github,
+  linkedin,
+}: SiteHeaderProps) {
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -264,6 +280,9 @@ export function SiteHeader() {
     };
 
     const schedule = () => {
+      // When CSS scroll-driven animations run the morph on the compositor,
+      // skip rAF altogether unless scroll crossed the arrival threshold.
+      if (cssDriven && (window.scrollY >= distance) === arrived) return;
       if (frame === 0) frame = requestAnimationFrame(update);
     };
 
@@ -308,7 +327,7 @@ export function SiteHeader() {
     let frame = 0;
 
     const measure = () => {
-      offsets = NAV_ITEMS.map((item) => {
+      offsets = navItems.map((item) => {
         const el = document.getElementById(item.id);
         return {
           id: item.id,
@@ -359,7 +378,7 @@ export function SiteHeader() {
       resize.disconnect();
       window.removeEventListener("scroll", schedule);
     };
-  }, []);
+  }, [navItems]);
 
   // Close the drawer if the viewport grows past the breakpoint.
   useEffect(() => {
@@ -428,8 +447,8 @@ export function SiteHeader() {
     setIsMenuOpen(false);
     menuButtonRef.current?.focus({ preventScroll: true });
   };
-  const contactLink = NAV_ITEMS.find((item) => item.id === "contact");
-  const activeIndex = NAV_ITEMS.findIndex((item) => item.id === activeSection);
+  const contactLink = navItems.find((item) => item.id === "contact");
+  const activeIndex = navItems.findIndex((item) => item.id === activeSection);
 
   return (
     <>
@@ -447,14 +466,14 @@ export function SiteHeader() {
           <Link
             href="/"
             onClick={toTop}
-            aria-label={`${personalInfo.name}, back to top`}
+            aria-label={`${personName}, back to top`}
             aria-hidden={!docked}
             tabIndex={docked ? undefined : -1}
             className="focus-ring -mx-1 flex min-h-11 min-w-0 items-center rounded-chip px-1 font-display text-[1.1875rem] leading-none text-ink"
           >
             {/* The clip window the name rises through (see globals.css). */}
             <span className="site-header__name min-w-0">
-              <span className="truncate">{personalInfo.name}</span>
+              <span className="truncate">{personName}</span>
             </span>
           </Link>
 
@@ -497,20 +516,20 @@ export function SiteHeader() {
         <Link
           href="/"
           onClick={toTop}
-          aria-label={`${personalInfo.name}, ${personalInfo.title}. Back to top`}
+          aria-label={`${personName}, ${personTitle}. Back to top`}
           aria-hidden={!docked}
           tabIndex={docked ? undefined : -1}
           className="nav-dock focus-ring flex h-12 items-center gap-3 rounded-full px-6 text-ink"
         >
           <span className="site-header__name">
             <span ref={dockNameRef} className="font-display text-[1.375rem] leading-none">
-              {personalInfo.name}
+              {personName}
             </span>
           </span>
           <span aria-hidden="true" className="nav-dock__rule h-5 w-px bg-hairline-strong" />
           <span className="site-header__name">
             <span ref={dockRoleRef} className="font-heading text-[0.9375rem] leading-none text-accent">
-              {personalInfo.title}
+              {personTitle}
             </span>
           </span>
         </Link>
@@ -530,7 +549,7 @@ export function SiteHeader() {
             data-has-active={activeIndex >= 0}
           >
             <span aria-hidden="true" className="nav-panel__marker" />
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
                 <li key={item.id}>
@@ -556,7 +575,7 @@ export function SiteHeader() {
           <div className="min-h-0 overflow-hidden">
             <div className="mt-2 space-y-1.5 border-t border-hairline pt-3 pb-1">
               <a
-                href={personalInfo.resumeUrl}
+                href={resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => track("CV Download", { placement: "nav" })}
@@ -581,19 +600,19 @@ export function SiteHeader() {
         <div className="mt-2 flex items-center justify-between border-t border-hairline pt-2">
           <div className="flex items-center gap-0.5">
             <a
-              href={personalInfo.github}
+              href={github}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${personalInfo.name} on GitHub`}
+              aria-label={`${personName} on GitHub`}
               className="focus-ring flex h-11 w-11 items-center justify-center rounded-chip text-faint transition-colors hover:bg-panel-raised hover:text-ink"
             >
               <GitHubIcon className="h-4 w-4" />
             </a>
             <a
-              href={personalInfo.linkedin}
+              href={linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${personalInfo.name} on LinkedIn`}
+              aria-label={`${personName} on LinkedIn`}
               className="focus-ring flex h-11 w-11 items-center justify-center rounded-chip text-faint transition-colors hover:bg-panel-raised hover:text-ink"
             >
               <LinkedInIcon className="h-4 w-4" />
@@ -627,7 +646,7 @@ export function SiteHeader() {
       >
         <div className="flex h-[var(--header-h)] shrink-0 items-center justify-between">
           <span className="font-display text-[1.1875rem] leading-none text-ink">
-            {personalInfo.name}
+            {personName}
           </span>
           <button
             ref={closeButtonRef}
@@ -642,7 +661,7 @@ export function SiteHeader() {
 
         <nav aria-label="Sections menu" className="mt-4 border-t border-hairline">
           <ul>
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <li key={item.id} className="border-b border-hairline">
                 <a
                   href={toHome(item.href)}
@@ -663,7 +682,7 @@ export function SiteHeader() {
         </nav>
 
         <a
-          href={personalInfo.resumeUrl}
+          href={resumeUrl}
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => track("CV Download", { placement: "nav" })}

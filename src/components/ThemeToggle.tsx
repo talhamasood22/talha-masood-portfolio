@@ -6,17 +6,33 @@ import { THEME_CHROME, type Theme } from "@/lib/theme";
 
 /* The theme lives on <html data-theme>. The layout's inline script sets it
    before first paint (stored choice, else the OS preference), so this reads
-   it from there rather than mirroring it in state. */
+   it from there rather than mirroring it in state. Both mounted ThemeToggle
+   instances (mobile bar + desktop rail) share one MutationObserver. */
 const readTheme = (): Theme =>
   document.documentElement.dataset.theme === "light" ? "light" : "dark";
 
+const listeners = new Set<() => void>();
+let sharedObserver: MutationObserver | null = null;
+let lastSyncedTheme: Theme | null = null;
+
 const subscribe = (onChange: () => void) => {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-theme"],
-  });
-  return () => observer.disconnect();
+  listeners.add(onChange);
+  if (!sharedObserver) {
+    sharedObserver = new MutationObserver(() => {
+      listeners.forEach((fn) => fn());
+    });
+    sharedObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+  }
+  return () => {
+    listeners.delete(onChange);
+    if (listeners.size === 0 && sharedObserver) {
+      sharedObserver.disconnect();
+      sharedObserver = null;
+    }
+  };
 };
 
 /** Light/dark switch. Saves the choice and recolours the browser chrome. */
@@ -28,6 +44,8 @@ export function ThemeToggle() {
   // them must follow the active theme, not the OS setting. Done after
   // hydration so React's own <head> tags are never edited before it owns them.
   useEffect(() => {
+    if (lastSyncedTheme === theme) return;
+    lastSyncedTheme = theme;
     document
       .querySelectorAll('meta[name="theme-color"]')
       .forEach((meta) => meta.setAttribute("content", THEME_CHROME[theme]));

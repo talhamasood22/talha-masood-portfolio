@@ -5,7 +5,7 @@ import { SectionHeader } from "@/components/SectionHeader";
 import { ContactForm } from "@/components/ContactForm";
 import { CopyEmailButton } from "@/components/CopyEmailButton";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons";
-import { contactForm, personalInfo, sectionLedes } from "@/data/portfolio";
+import { contactForm, formSubjects, personalInfo, sectionLedes } from "@/data/portfolio";
 
 /** "https://www.github.com/name/" → "github.com/name" */
 const displayUrl = (url: string) =>
@@ -118,7 +118,7 @@ export function ContactSection() {
             <Card coreClassName="p-6 md:p-8">
               <h3 className="text-h3 font-semibold text-ink">{contactForm.title}</h3>
               <p className="mt-1.5 text-small text-muted">{contactForm.intro}</p>
-              <ContactForm />
+              <ContactForm email={personalInfo.email} subjects={formSubjects} />
             </Card>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import React from "react";
-import { buttonClassName } from "@/components/ui/Button";
+import { buttonClassName, ButtonContent } from "@/components/ui/Button";
 import type { ButtonSize, ButtonVariant } from "@/components/ui/Button";
 
 export interface ButtonLinkProps
@@ -24,15 +24,7 @@ export function ButtonLink({
 }: ButtonLinkProps) {
   return (
     <a className={buttonClassName({ variant, size, className })} {...props}>
-      <span>{children}</span>
-      {icon && (
-        <span
-          aria-hidden="true"
-          className="flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5"
-        >
-          {icon}
-        </span>
-      )}
+      <ButtonContent icon={icon}>{children}</ButtonContent>
     </a>
   );
 }

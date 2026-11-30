@@ -3,13 +3,18 @@
 import React, { useEffect, useRef, useState } from "react";
 import { SectionHeader } from "@/components/SectionHeader";
 import { SmoothHashLink } from "@/components/SmoothHashLink";
-import { ArrowDown, ArrowUpRight, ChevronRight } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
+import { DisclosureSummary } from "@/components/ui/DisclosureSummary";
+import { ExternalLink } from "@/components/ui/ExternalLink";
 import { OrgLogo } from "@/components/OrgLogo";
-import { experiences, sectionLedes } from "@/data/portfolio";
+import type { ExperienceItem } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
 
-const STEPS = experiences.length;
+interface ExperienceSectionProps {
+  experiences: ExperienceItem[];
+  lede: string;
+}
 
 /**
  * Sticky Experience.
@@ -28,7 +33,8 @@ const STEPS = experiences.length;
  * Progress is written to CSS variables per animation frame; React only
  * re-renders when the active role changes.
  */
-export function ExperienceSection() {
+export function ExperienceSection({ experiences, lede }: ExperienceSectionProps) {
+  const steps = experiences.length;
   const runwayRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLOListElement>(null);
   const cardRefs = useRef<(HTMLLIElement | null)[]>([]);
@@ -63,7 +69,7 @@ export function ExperienceSection() {
       if (distance > 0 && pinned) {
         // Pinned stage: how far it has travelled while stuck picks the role.
         progress = clamp((pinTop - rect.top) / distance);
-        index = Math.min(STEPS - 1, Math.floor(progress * STEPS));
+        index = Math.min(steps - 1, Math.floor(progress * steps));
       } else {
         // List mode: the role whose card has crossed the reading line.
         const line = window.innerHeight * 0.45;
@@ -72,7 +78,7 @@ export function ExperienceSection() {
           if (card && card.getBoundingClientRect().top < line) index = i;
         });
         const first = cardRefs.current[0]?.getBoundingClientRect();
-        const last = cardRefs.current[STEPS - 1]?.getBoundingClientRect();
+        const last = cardRefs.current[steps - 1]?.getBoundingClientRect();
         progress =
           first && last
             ? clamp((line - first.top) / Math.max(1, last.bottom - first.top))
@@ -81,7 +87,7 @@ export function ExperienceSection() {
 
       // Per-role fill (0 → 1) for each rail item's line.
       stepEls.forEach((item, i) => {
-        item.style.setProperty("--fill", clamp(progress * STEPS - i).toFixed(3));
+        item.style.setProperty("--fill", clamp(progress * steps - i).toFixed(3));
       });
 
       if (index !== activeRef.current) {
@@ -117,7 +123,7 @@ export function ExperienceSection() {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", onLayoutChange);
     };
-  }, []);
+  }, [steps]);
 
   const goTo = (index: number) => {
     const runway = runwayRef.current;
@@ -128,7 +134,7 @@ export function ExperienceSection() {
       const { distance, pinTop } = pinMetrics(runway);
       const top = runway.getBoundingClientRect().top + window.scrollY - pinTop;
       window.scrollTo({
-        top: top + ((index + 0.5) / STEPS) * distance,
+        top: top + ((index + 0.5) / steps) * distance,
         behavior: smooth ? "smooth" : "auto",
       });
     } else {
@@ -148,14 +154,14 @@ export function ExperienceSection() {
       <div
         ref={runwayRef}
         className="exp__runway"
-        style={{ "--steps": STEPS } as React.CSSProperties}
+        style={{ "--steps": steps } as React.CSSProperties}
       >
         <div className="exp__stage">
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <SectionHeader
               headingId="experience-heading"
               title="Experience"
-              lede={sectionLedes.experience}
+              lede={lede}
             />
 
             <div className="exp__grid mt-6 lg:grid lg:grid-cols-12 lg:gap-12">
@@ -243,13 +249,9 @@ export function ExperienceSection() {
 
                       {exp.engineeringNotes && (
                         <details className="group/notes exp__measure mt-4 max-w-[66ch] border-t border-hairline pt-2">
-                          <summary className="focus-ring font-ui inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 rounded-chip text-small font-medium text-accent [&::-webkit-details-marker]:hidden">
-                            <ChevronRight
-                              className="h-4 w-4 shrink-0 transition-transform group-open/notes:rotate-90"
-                              aria-hidden="true"
-                            />
+                          <DisclosureSummary openClass="group-open/notes:rotate-90">
                             <span>{exp.engineeringNotes.title}</span>
-                          </summary>
+                          </DisclosureSummary>
                           <dl className="mt-2 space-y-3 rounded-lg border border-hairline bg-[color-mix(in_srgb,var(--page)_55%,var(--panel))] p-4">
                             {exp.engineeringNotes.items.map((note) => (
                               <div key={note.label}>
@@ -278,17 +280,9 @@ export function ExperienceSection() {
                       {exp.externalLinks && exp.externalLinks.length > 0 && (
                         <p className="mt-3 flex flex-wrap gap-x-5">
                           {exp.externalLinks.map((link) => (
-                            <a
-                              key={link.href}
-                              href={link.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="focus-ring font-ui inline-flex min-h-[44px] items-center gap-1 rounded-chip text-small font-medium text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
-                            >
+                            <ExternalLink key={link.href} href={link.href}>
                               {link.label}
-                              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span className="sr-only">(opens in a new tab)</span>
-                            </a>
+                            </ExternalLink>
                           ))}
                         </p>
                       )}

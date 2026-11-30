@@ -14,6 +14,7 @@ import {
   type NodeTypes,
 } from "@xyflow/react";
 import "@xyflow/react/dist/base.css";
+import "@/components/graph/relationship-graph.css";
 import {
   buildAfter,
   buildBefore,

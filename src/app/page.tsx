@@ -6,6 +6,7 @@ import { RelationshipGraphSection } from "@/components/RelationshipGraphSection"
 import { ProjectsSection } from "@/components/ProjectsSection";
 import { SkillsSection } from "@/components/SkillsSection";
 import { ContactSection } from "@/components/ContactSection";
+import { experiences, sectionLedes } from "@/data/portfolio";
 
 /**
  * Education is deliberately not on the page: the degrees and the gold medal
@@ -17,7 +18,7 @@ export default function Home() {
     <>
       <HeroSection />
       <AboutSection />
-      <ExperienceSection />
+      <ExperienceSection experiences={experiences} lede={sectionLedes.experience} />
       <RelationshipGraphSection />
       <ProjectsSection />
       <SkillsSection />

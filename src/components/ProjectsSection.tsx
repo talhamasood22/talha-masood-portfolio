@@ -1,8 +1,9 @@
 import React from "react";
-import { ArrowUpRight, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import { SectionHeader } from "@/components/SectionHeader";
 import { CadModelChips, CadResults } from "@/components/CadResults";
 import { CadWalkthrough } from "@/components/CadWalkthrough";
+import { ExternalLink } from "@/components/ui/ExternalLink";
 import { projects, type ProjectItem } from "@/data/portfolio";
 
 /** "Reasoning agent: works out…" → ["Reasoning agent", "works out…"] */
@@ -30,17 +31,9 @@ function ProjectLinks({ project }: { project: ProjectItem }) {
   return (
     <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
       {links.map((link) => (
-        <a
-          key={link.href}
-          href={link.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="focus-ring inline-flex min-h-[44px] items-center gap-1 rounded-chip text-small font-medium text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
-        >
+        <ExternalLink key={link.href} href={link.href}>
           {link.label}
-          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="sr-only">(opens in a new tab)</span>
-        </a>
+        </ExternalLink>
       ))}
     </p>
   );

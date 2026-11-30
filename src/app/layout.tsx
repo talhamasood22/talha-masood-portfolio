@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { Footer } from "@/components/Footer";
 import { SITE_URL } from "@/lib/site";
 import { THEME_CHROME } from "@/lib/theme";
-import { personalInfo } from "@/data/portfolio";
+import { NAV_ITEMS, personalInfo } from "@/data/portfolio";
 import { Analytics } from "@vercel/analytics/next";
 
 /* TeX Gyre Pagella X (Michael Sharpe's extension of TeX Gyre Pagella, from
@@ -127,7 +127,14 @@ export default function RootLayout({
 
         {/* Navigation: a floating bar on small screens, a floating panel in
             the left gutter on large ones. The name docks into either. */}
-        <SiteHeader />
+        <SiteHeader
+          navItems={NAV_ITEMS}
+          name={personalInfo.name}
+          title={personalInfo.title}
+          resumeUrl={personalInfo.resumeUrl}
+          github={personalInfo.github}
+          linkedin={personalInfo.linkedin}
+        />
 
         {/* On large screens the page leaves the left gutter to the floating
             navigation panel. */}

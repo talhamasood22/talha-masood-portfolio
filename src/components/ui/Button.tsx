@@ -50,6 +50,28 @@ export interface ButtonProps
   icon?: React.ReactNode;
 }
 
+export function ButtonContent({
+  children,
+  icon,
+}: {
+  children: React.ReactNode;
+  icon?: React.ReactNode;
+}) {
+  return (
+    <>
+      <span>{children}</span>
+      {icon && (
+        <span
+          aria-hidden="true"
+          className="flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5"
+        >
+          {icon}
+        </span>
+      )}
+    </>
+  );
+}
+
 /**
  * Button. Squared-off rather than fully rounded so it belongs to the same
  * visual family as the panels; the only motion is the icon easing forward on
@@ -68,15 +90,7 @@ export function Button({
       className={buttonClassName({ variant, size, className })}
       {...props}
     >
-      <span>{children}</span>
-      {icon && (
-        <span
-          aria-hidden="true"
-          className="flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5"
-        >
-          {icon}
-        </span>
-      )}
+      <ButtonContent icon={icon}>{children}</ButtonContent>
     </button>
   );
 }
