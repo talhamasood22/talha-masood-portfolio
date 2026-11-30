@@ -41,15 +41,26 @@ export function ExperienceSection() {
     if (!runway || !rail) return;
 
     let frame = 0;
+    const stepEls = Array.from(rail.querySelectorAll<HTMLElement>("[data-step]"));
+    const pinQuery = window.matchMedia(PIN_QUERY);
+    let pinned = false;
+    let pinTop = 0;
+    let distance = 0;
+
+    const syncLayout = () => {
+      pinned = pinQuery.matches;
+      const metrics = pinMetrics(runway);
+      distance = metrics.distance;
+      pinTop = metrics.pinTop;
+    };
 
     const measure = () => {
       frame = 0;
       const rect = runway.getBoundingClientRect();
-      const { distance, pinTop } = pinMetrics(runway);
       let progress: number;
       let index: number;
 
-      if (distance > 0 && isPinned()) {
+      if (distance > 0 && pinned) {
         // Pinned stage: how far it has travelled while stuck picks the role.
         progress = clamp((pinTop - rect.top) / distance);
         index = Math.min(STEPS - 1, Math.floor(progress * STEPS));
@@ -69,7 +80,7 @@ export function ExperienceSection() {
       }
 
       // Per-role fill (0 → 1) for each rail item's line.
-      rail.querySelectorAll<HTMLElement>("[data-step]").forEach((item, i) => {
+      stepEls.forEach((item, i) => {
         item.style.setProperty("--fill", clamp(progress * STEPS - i).toFixed(3));
       });
 
@@ -83,13 +94,28 @@ export function ExperienceSection() {
       if (frame === 0) frame = requestAnimationFrame(measure);
     };
 
+    const onLayoutChange = () => {
+      syncLayout();
+      schedule();
+    };
+
+    syncLayout();
     measure();
+
+    const resizeObserver = new ResizeObserver(onLayoutChange);
+    resizeObserver.observe(runway);
+    if (runway.firstElementChild) {
+      resizeObserver.observe(runway.firstElementChild);
+    }
+    pinQuery.addEventListener("change", onLayoutChange);
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", onLayoutChange);
     return () => {
       if (frame) cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      pinQuery.removeEventListener("change", onLayoutChange);
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", onLayoutChange);
     };
   }, []);
 
@@ -293,11 +319,12 @@ export function ExperienceSection() {
   );
 }
 
+const PIN_QUERY =
+  "(min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)";
+
 /** Same query as the pinned layout in globals.css. */
 function isPinned() {
-  return window.matchMedia(
-    "(min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)"
-  ).matches;
+  return window.matchMedia(PIN_QUERY).matches;
 }
 
 /**

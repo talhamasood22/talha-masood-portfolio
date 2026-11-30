@@ -256,6 +256,7 @@ function Verdict({ part }: { part: WalkthroughPart }) {
 export function CadWalkthrough() {
   const [partId, setPartId] = useState(WALKTHROUGH[1].id);
   const [step, setStep] = useState<Step>("Understand");
+  const [openedOnce, setOpenedOnce] = useState(false);
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const part = WALKTHROUGH.find((p) => p.id === partId) ?? WALKTHROUGH[0];
@@ -264,6 +265,7 @@ export function CadWalkthrough() {
   const openTeaser = (targetPart: WalkthroughPart["id"], targetStep: Step) => {
     setPartId(targetPart);
     setStep(targetStep);
+    setOpenedOnce(true);
     if (detailsRef.current) {
       detailsRef.current.open = true;
     }
@@ -328,7 +330,13 @@ export function CadWalkthrough() {
         ))}
       </div>
 
-      <details ref={detailsRef} className="group/walk mt-4">
+      <details
+        ref={detailsRef}
+        onToggle={(e) => {
+          if (e.currentTarget.open) setOpenedOnce(true);
+        }}
+        className="group/walk mt-4"
+      >
         <summary className="focus-ring font-ui inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 rounded-chip text-small font-medium text-accent [&::-webkit-details-marker]:hidden">
           <ChevronRight
             className="h-4 w-4 transition-transform group-open/walk:rotate-90"
@@ -338,82 +346,86 @@ export function CadWalkthrough() {
           <span className="hidden group-open/walk:inline">Hide the walkthrough</span>
         </summary>
 
-        <div className="font-ui mt-4 flex flex-wrap gap-2" role="group" aria-label="Choose a part">
-          {WALKTHROUGH.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              aria-pressed={p.id === part.id}
-              onClick={() => setPartId(p.id)}
-              className={cn(
-                "focus-ring min-h-[44px] rounded-chip border px-3.5 text-small transition-colors",
-                p.id === part.id
-                  ? "border-accent bg-accent text-on-accent"
-                  : "border-hairline-strong text-muted hover:border-accent hover:text-ink"
-              )}
+        {openedOnce && (
+          <>
+            <div className="font-ui mt-4 flex flex-wrap gap-2" role="group" aria-label="Choose a part">
+              {WALKTHROUGH.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={p.id === part.id}
+                  onClick={() => setPartId(p.id)}
+                  className={cn(
+                    "focus-ring min-h-[44px] rounded-chip border px-3.5 text-small transition-colors",
+                    p.id === part.id
+                      ? "border-accent bg-accent text-on-accent"
+                      : "border-hairline-strong text-muted hover:border-accent hover:text-ink"
+                  )}
+                >
+                  {p.name}
+                </button>
+              ))}
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Pipeline steps"
+              onKeyDown={onKeyDown}
+              className="font-ui mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4"
             >
-              {p.name}
-            </button>
-          ))}
-        </div>
+              {STEPS.map((s, i) => {
+                const selected = s === step;
+                return (
+                  <button
+                    key={s}
+                    ref={(el) => {
+                      tabs.current[i] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    id={`cad-step-${s}`}
+                    aria-selected={selected}
+                    aria-controls="cad-step-panel"
+                    tabIndex={selected ? 0 : -1}
+                    onClick={() => setStep(s)}
+                    className={cn(
+                      "focus-ring flex min-h-[48px] items-center gap-2.5 rounded-lg border px-4 text-left transition-colors",
+                      selected
+                        ? "border-accent bg-panel-raised text-ink"
+                        : "border-hairline text-muted hover:border-hairline-strong hover:text-ink"
+                    )}
+                  >
+                    <span className={cn("font-mono text-[0.75rem]", selected ? "text-accent" : "text-faint")}>
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className={cn("text-base", selected && "font-semibold")}>{s}</span>
+                  </button>
+                );
+              })}
+            </div>
 
-        <div
-          role="tablist"
-          aria-label="Pipeline steps"
-          onKeyDown={onKeyDown}
-          className="font-ui mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4"
-        >
-          {STEPS.map((s, i) => {
-            const selected = s === step;
-            return (
-              <button
-                key={s}
-                ref={(el) => {
-                  tabs.current[i] = el;
-                }}
-                type="button"
-                role="tab"
-                id={`cad-step-${s}`}
-                aria-selected={selected}
-                aria-controls="cad-step-panel"
-                tabIndex={selected ? 0 : -1}
-                onClick={() => setStep(s)}
-                className={cn(
-                  "focus-ring flex min-h-[48px] items-center gap-2.5 rounded-lg border px-4 text-left transition-colors",
-                  selected
-                    ? "border-accent bg-panel-raised text-ink"
-                    : "border-hairline text-muted hover:border-hairline-strong hover:text-ink"
-                )}
-              >
-                <span className={cn("font-mono text-[0.75rem]", selected ? "text-accent" : "text-faint")}>
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className={cn("text-base", selected && "font-semibold")}>{s}</span>
-              </button>
-            );
-          })}
-        </div>
+            <div
+              id="cad-step-panel"
+              role="tabpanel"
+              aria-labelledby={`cad-step-${step}`}
+              className="mt-4 rounded-lg border border-hairline-strong bg-[color-mix(in_srgb,var(--page)_55%,var(--panel))] p-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] sm:p-7"
+            >
+              <div className="font-ui flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-hairline pb-4">
+                <p className="text-base font-semibold text-ink">{part.name}</p>
+                <p className="text-[0.8125rem] text-muted">
+                  Qwen2.5-Coder-7B reads, Gemma-2-9B builds and checks
+                </p>
+              </div>
 
-        <div
-          id="cad-step-panel"
-          role="tabpanel"
-          aria-labelledby={`cad-step-${step}`}
-          className="mt-4 rounded-lg border border-hairline-strong bg-[color-mix(in_srgb,var(--page)_55%,var(--panel))] p-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] sm:p-7"
-        >
-          <div className="font-ui flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-hairline pb-4">
-            <p className="text-base font-semibold text-ink">{part.name}</p>
-            <p className="text-[0.8125rem] text-muted">
-              Qwen2.5-Coder-7B reads, Gemma-2-9B builds and checks
-            </p>
-          </div>
-
-          <div className="pt-5">
-            {step === "Understand" && <Understand part={part} />}
-            {step === "Build" && <Build part={part} />}
-            {step === "Check" && <CheckStep part={part} />}
-            {step === "Verdict" && <Verdict part={part} />}
-          </div>
-        </div>
+              <div className="pt-5">
+                {step === "Understand" && <Understand part={part} />}
+                {step === "Build" && <Build part={part} />}
+                {step === "Check" && <CheckStep part={part} />}
+                {step === "Verdict" && <Verdict part={part} />}
+              </div>
+            </div>
+          </>
+        )}
       </details>
     </section>
   );

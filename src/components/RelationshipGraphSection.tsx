@@ -1,7 +1,7 @@
 import React from "react";
 import { SectionHeader } from "@/components/SectionHeader";
 import { OrgLogo } from "@/components/OrgLogo";
-import { RelationshipGraph } from "@/components/graph/RelationshipGraph";
+import { RelationshipGraphLoader } from "@/components/graph/RelationshipGraphLoader";
 import { graphShowcase } from "@/data/graph-showcase";
 import { experiences } from "@/data/portfolio";
 
@@ -48,7 +48,7 @@ export function RelationshipGraphSection() {
         </dl>
 
         <div className="mt-8">
-          <RelationshipGraph
+          <RelationshipGraphLoader
             caption={company ? `${company.company} task-run graph, mock data` : "Mock data"}
           />
         </div>
