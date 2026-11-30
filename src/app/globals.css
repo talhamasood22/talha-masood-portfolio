@@ -821,7 +821,7 @@ h4,
   /* Slightly tighter rhythm inside the pinned card. All roles share the
      height of the longest, so the stage never shows a gap under a short one. */
   .exp__card > article {
-    height: 100%;
+    min-height: 100%;
     padding: 1.25rem 1.5rem;
   }
 

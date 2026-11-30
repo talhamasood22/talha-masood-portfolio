@@ -44,9 +44,15 @@ export interface AboutPillar {
   description: string;
 }
 
+export interface AboutHonor {
+  label: string;
+  detail: string;
+}
+
 export interface AboutInfo {
   narrative: string[];
   pillars: AboutPillar[];
+  honors: AboutHonor[];
 }
 
 /** A company or university mark, served from public/logos. */
@@ -54,6 +60,17 @@ export interface OrgLogo {
   src: string;
   /** The image has its own background and should fill the tile edge to edge. */
   bleed?: boolean;
+}
+
+export interface EngineeringNote {
+  label: string;
+  detail: string;
+}
+
+export interface EngineeringNotes {
+  /** Toggle button label, e.g. "Engineering notes" or "ProConnect™ architecture notes" */
+  title: string;
+  items: EngineeringNote[];
 }
 
 export interface ExperienceItem {
@@ -66,6 +83,8 @@ export interface ExperienceItem {
   employmentType: string;
   /** The role told as a short story, first person, one paragraph per entry. */
   story: string[];
+  /** Collapsible technical notes surfaced inside the experience card. */
+  engineeringNotes?: EngineeringNotes;
   /** An optional pointer to something on the page you can try. */
   link?: { href: string; label: string };
   /** Optional links off the site, such as app-store listings. */
@@ -80,6 +99,8 @@ export interface ProjectItem {
   category: string;
   /** Why it exists and what it does, in prose. */
   summary: string;
+  /** Compact proof/metadata highlights for secondary project cards. */
+  highlights?: string[];
   /** What I personally did, shown on its own line under the summary. */
   role?: string;
   metrics?: string;
@@ -196,6 +217,23 @@ export const aboutInfo: AboutInfo = {
       description: "Agent pipelines scored against ground truth, not eyeballed.",
     },
   ],
+  honors: [
+    {
+      label: "FAST-NUCES",
+      detail:
+        "Agha Hasan Abedi Gold Medal (top of batch), three bronze medals, and six semesters on the Dean's List.",
+    },
+    {
+      label: "M.Sc. Stuttgart",
+      detail:
+        "1.0 in Service Management & Cloud Computing, 1.0 in Software Architecture Project, and 1.3 in Advanced Seminar.",
+    },
+    {
+      label: "CureMD Award",
+      detail:
+        "Cash prize under the Young Inventors Program for the P.H.A.R.M.E.R. autonomous vertical-farming capstone.",
+    },
+  ],
 };
 
 /** One-sentence ledes beside the section headings that have one. */
@@ -224,6 +262,21 @@ export const experiences: ExperienceItem[] = [
       "The piece I'm proudest of is the task-run graph. Lineages had grown so dense they stopped being useful, so I designed an aggregation that groups runs by the object they act on, their direction and their task type, without merging lineages that are genuinely independent. On the worst production graph it cut 1,388 nodes to 52.",
       "I also made every pull request deploy its own staging-like environment in about five minutes. More than 40 scientists and the AI agents across the company use them: whoever opens the pull request shares the link with the people who asked for the change. And I built the explorer they use to find the failed, slow or uncommitted runs.",
     ],
+    engineeringNotes: {
+      title: "Engineering notes",
+      items: [
+        {
+          label: "STEP & file upload pipeline",
+          detail:
+            "Built an authenticated FastAPI upload workflow that converts STEP and other uploads into deduplicated data objects, validates and links them to objects and groups, and records user notes and tags.",
+        },
+        {
+          label: "Frontend test standardization",
+          detail:
+            "Standardized Vitest and React Testing Library suites with reusable provider helpers and typed API stubs, cutting per-file test setup from roughly 20 lines to a single helper call.",
+        },
+      ],
+    },
     link: { href: "#graph", label: "Try the rebuilt graph" },
     techStack: ["TypeScript", "React Flow", "FastAPI", "Terraform", "Cloud Run"],
   },
@@ -254,6 +307,26 @@ export const experiences: ExperienceItem[] = [
       "Two and a half years on Profolio, a mobile and web app for real-estate agents in the UAE, serving more than 100,000 users. I was one of three engineers building the new app, working with the project and product managers and directly with the product designers on design and UX decisions.",
       "I built TruLeads, which sorts leads by how agents have actually interacted with them and lifted agent conversion by 20%, and ProConnect, where about 10,000 agents share listings and coordinate deals over real-time chat. Reworking key mobile flows with the product team brought 15% more app downloads.",
     ],
+    engineeringNotes: {
+      title: "ProConnect™ architecture notes",
+      items: [
+        {
+          label: "Dynamic validation & query builder",
+          detail:
+            "Live Yup schema toggling between single-value and min/max range inputs, paired with an Orion API parameter builder that maps filters to >= or in operators and ranks feeds by matching-listing count.",
+        },
+        {
+          label: "Real-time chat & deep-linked alerts",
+          detail:
+            "Sendbird-backed agent messaging with FCM push payloads routing straight to the conversation channel, plus daily OneSignal post-expiry reminders and unread-count badges.",
+        },
+        {
+          label: "Controlled rollouts & slider performance",
+          detail:
+            "Firebase Remote Config flags for per-agency feature gating and expiry windows, and local slider state that commits to React Hook Form on release (onValuesChangeFinish) to eliminate drag lag.",
+        },
+      ],
+    },
     externalLinks: [
       { href: "https://apps.apple.com/pk/app/profolio/id1450925753", label: "App Store" },
       { href: "https://play.google.com/store/apps/details?id=com.bayut.bayutpro&hl=en_US", label: "Google Play" },
@@ -288,18 +361,20 @@ export const projects: ProjectItem[] = [
     title: "Real-time body posture classifier",
     category: "Computer vision",
     isFeatured: false,
+    highlights: ["Toyota Smart Home · 14,099 videos", "99 3D pose landmarks", "95% accuracy"],
     summary:
-      "Can an ordinary camera tell whether you're sitting, standing or lying down? This one can, 95% of the time: MediaPipe pulls 33 body landmarks from every frame and a k-nearest-neighbours classifier does the rest.",
+      "Classifies sitting, standing and lying postures from ordinary camera video at 95% accuracy. Trained on 14,099 domestic-activity clips from the Toyota Smart Home dataset with resampling for class imbalance, extracting 33 MediaPipe 3D pose landmarks per frame for a Manhattan-distance weighted k=3 KNN classifier, then smoothing frame predictions with sliding-window majority voting into duration segments.",
     techStack: ["Python", "MediaPipe", "scikit-learn", "OpenCV"],
   },
   {
     id: "precision-agriculture",
     codePrivate: true,
-    title: "Vertical farming system",
+    title: "P.H.A.R.M.E.R. — Vertical farming system",
     category: "IoT and ML",
     isFeatured: false,
+    highlights: ["CureMD Young Inventors Prize", "Autonomous IoT + ML", "Top batch FYP"],
     summary:
-      "An indoor growing rack you run from your phone. The Flutter app switches and schedules water, light and air, and a small TensorFlow model suggests which crop to plant for the current conditions.",
+      "An autonomous indoor growing rack designed after interviewing local farmers. Microcontrollers regulate water, light and airflow under a Flutter mobile app I learned from scratch to build, backed by Django and a TensorFlow model that recommends crops for current conditions. Named among the batch's best projects and awarded a CureMD Young Inventors cash prize.",
     techStack: ["Flutter", "Django", "TensorFlow"],
   },
 ];

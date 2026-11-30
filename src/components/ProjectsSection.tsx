@@ -159,6 +159,21 @@ export function ProjectsSection() {
                 >
                   {project.title}
                 </h3>
+                {project.highlights && project.highlights.length > 0 && (
+                  <ul
+                    aria-label={`${project.title} highlights`}
+                    className="font-ui mt-3 flex flex-wrap gap-1.5"
+                  >
+                    {project.highlights.map((item) => (
+                      <li
+                        key={item}
+                        className="inline-flex items-center rounded-chip border border-hairline bg-panel-raised/50 px-2.5 py-1 text-[0.75rem] font-medium leading-snug text-ink tabular-nums"
+                      >
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <p className="mt-3 max-w-[62ch] text-small text-muted text-pretty">
                   {project.summary}
                 </p>

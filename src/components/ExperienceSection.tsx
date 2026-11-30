@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { SectionHeader } from "@/components/SectionHeader";
 import { SmoothHashLink } from "@/components/SmoothHashLink";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { OrgLogo } from "@/components/OrgLogo";
 import { experiences, sectionLedes } from "@/data/portfolio";
@@ -214,6 +214,30 @@ export function ExperienceSection() {
                           </p>
                         ))}
                       </div>
+
+                      {exp.engineeringNotes && (
+                        <details className="group/notes exp__measure mt-4 max-w-[66ch] border-t border-hairline pt-2">
+                          <summary className="focus-ring font-ui inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 rounded-chip text-small font-medium text-accent [&::-webkit-details-marker]:hidden">
+                            <ChevronRight
+                              className="h-4 w-4 shrink-0 transition-transform group-open/notes:rotate-90"
+                              aria-hidden="true"
+                            />
+                            <span>{exp.engineeringNotes.title}</span>
+                          </summary>
+                          <dl className="mt-2 space-y-3 rounded-lg border border-hairline bg-[color-mix(in_srgb,var(--page)_55%,var(--panel))] p-4">
+                            {exp.engineeringNotes.items.map((note) => (
+                              <div key={note.label}>
+                                <dt className="font-ui text-small font-medium text-ink">
+                                  {note.label}
+                                </dt>
+                                <dd className="mt-0.5 text-small text-muted text-pretty">
+                                  {note.detail}
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </details>
+                      )}
 
                       {exp.link && (
                         <SmoothHashLink

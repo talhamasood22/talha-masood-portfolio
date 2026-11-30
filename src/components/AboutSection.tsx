@@ -33,6 +33,23 @@ export function AboutSection() {
                 </div>
               ))}
             </dl>
+
+            {aboutInfo.honors.length > 0 && (
+              <div className="mt-10">
+                <h3 className="meta">Honors &amp; coursework</h3>
+                <dl className="mt-3 border-t border-hairline">
+                  {aboutInfo.honors.map(({ label, detail }) => (
+                    <div
+                      key={label}
+                      className="grid gap-1 border-b border-hairline py-3.5 sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-baseline sm:gap-6"
+                    >
+                      <dt className="font-ui text-small font-medium text-ink">{label}</dt>
+                      <dd className="text-small text-muted tabular-nums text-pretty">{detail}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
           </div>
         </div>
       </div>
