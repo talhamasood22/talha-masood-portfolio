@@ -19,7 +19,7 @@ export function ProfileAvatar() {
 
   return (
     <figure className="mx-auto w-full max-w-[22rem] md:mr-0 lg:max-w-[20rem]">
-      <div className="relative aspect-[4/5] w-full overflow-hidden lg:aspect-square rounded-panel border border-hairline bg-panel">
+      <div className="profile-frame relative aspect-[4/5] w-full overflow-hidden lg:aspect-square rounded-panel border border-hairline bg-panel">
         <span
           aria-hidden="true"
           className="absolute inset-0 flex items-center justify-center font-display text-4xl text-faint"
@@ -34,7 +34,7 @@ export function ProfileAvatar() {
           loading="eager"
           fetchPriority="high"
           sizes="(min-width: 1024px) 20rem, (min-width: 768px) 40vw, 90vw"
-          className="relative h-full w-full object-cover"
+          className="profile-photo relative h-full w-full object-cover"
         />
       </div>
 

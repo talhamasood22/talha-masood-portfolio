@@ -8,6 +8,48 @@ import { WALKTHROUGH, type WalkthroughPart } from "@/data/cad-walkthrough";
 const STEPS = ["Understand", "Build", "Check", "Verdict"] as const;
 type Step = (typeof STEPS)[number];
 
+const TEASERS: {
+  id: string;
+  partId: WalkthroughPart["id"];
+  step: Step;
+  src: string;
+  alt: string;
+  part: string;
+  note: string;
+  ok: boolean;
+}[] = [
+  {
+    id: "box-07",
+    partId: "box",
+    step: "Build",
+    src: "/cad/box-07.svg",
+    alt: "Generated box CAD model matching target dimensions",
+    part: "Box",
+    note: "matches",
+    ok: true,
+  },
+  {
+    id: "plate-07",
+    partId: "plate",
+    step: "Build",
+    src: "/cad/plate-07.svg",
+    alt: "Generated plate with four through holes matching prompt",
+    part: "Plate",
+    note: "4 holes",
+    ok: true,
+  },
+  {
+    id: "plate-01",
+    partId: "plate",
+    step: "Verdict",
+    src: "/cad/plate-01.svg",
+    alt: "Generated plate missing required through holes",
+    part: "Plate",
+    note: "no holes",
+    ok: false,
+  },
+];
+
 function Label({ children }: { children: React.ReactNode }) {
   return <p className="font-ui text-[0.8125rem] text-muted">{children}</p>;
 }
@@ -214,9 +256,18 @@ function Verdict({ part }: { part: WalkthroughPart }) {
 export function CadWalkthrough() {
   const [partId, setPartId] = useState(WALKTHROUGH[1].id);
   const [step, setStep] = useState<Step>("Understand");
+  const detailsRef = useRef<HTMLDetailsElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const part = WALKTHROUGH.find((p) => p.id === partId) ?? WALKTHROUGH[0];
   const index = STEPS.indexOf(step);
+
+  const openTeaser = (targetPart: WalkthroughPart["id"], targetStep: Step) => {
+    setPartId(targetPart);
+    setStep(targetStep);
+    if (detailsRef.current) {
+      detailsRef.current.open = true;
+    }
+  };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     const keys: Record<string, number> = {
@@ -244,7 +295,40 @@ export function CadWalkthrough() {
         Step through a real study run, from the prompt to the CAD model it produced.
       </p>
 
-      <details className="group/walk mt-4">
+      <div
+        className="mt-4 grid max-w-2xl grid-cols-3 gap-2 sm:gap-3"
+        role="group"
+        aria-label="Sample generated CAD renders"
+      >
+        {TEASERS.map((teaser) => (
+          <button
+            key={teaser.id}
+            type="button"
+            onClick={() => openTeaser(teaser.partId, teaser.step)}
+            className="focus-ring group/teaser flex flex-col rounded-lg border border-hairline bg-page/60 p-1.5 text-left transition-colors hover:border-accent"
+          >
+            <ModelImage
+              src={teaser.src}
+              alt={teaser.alt}
+              className="border-0 bg-transparent"
+            />
+            <span className="font-ui mt-1.5 flex items-start gap-1 px-0.5 text-[0.75rem] leading-snug text-muted transition-colors group-hover/teaser:text-ink sm:px-1">
+              {teaser.ok ? (
+                <Check className="mt-px h-3.5 w-3.5 shrink-0 text-status" aria-hidden="true" />
+              ) : (
+                <X className="mt-px h-3.5 w-3.5 shrink-0 text-[var(--fail)]" aria-hidden="true" />
+              )}
+              <span className="min-w-0">
+                <span className="font-medium text-ink">{teaser.part}</span>
+                <span className="hidden sm:inline" aria-hidden="true"> · </span>
+                <span className="block sm:inline">{teaser.note}</span>
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <details ref={detailsRef} className="group/walk mt-4">
         <summary className="focus-ring font-ui inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 rounded-chip text-small font-medium text-accent [&::-webkit-details-marker]:hidden">
           <ChevronRight
             className="h-4 w-4 transition-transform group-open/walk:rotate-90"
@@ -314,7 +398,7 @@ export function CadWalkthrough() {
           id="cad-step-panel"
           role="tabpanel"
           aria-labelledby={`cad-step-${step}`}
-          className="mt-4 rounded-lg border border-hairline bg-[color-mix(in_srgb,var(--page)_55%,var(--panel))] p-5 sm:p-7"
+          className="mt-4 rounded-lg border border-hairline-strong bg-[color-mix(in_srgb,var(--page)_55%,var(--panel))] p-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] sm:p-7"
         >
           <div className="font-ui flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-hairline pb-4">
             <p className="text-base font-semibold text-ink">{part.name}</p>

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Download, Menu, X } from "lucide-react";
+import { GitHubIcon, LinkedInIcon } from "@/components/icons";
 import { NAV_ITEMS, personalInfo } from "@/data/portfolio";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { track } from "@vercel/analytics";
@@ -427,9 +428,8 @@ export function SiteHeader() {
     setIsMenuOpen(false);
     menuButtonRef.current?.focus({ preventScroll: true });
   };
-  const sectionLinks = NAV_ITEMS.filter((item) => item.id !== "contact");
   const contactLink = NAV_ITEMS.find((item) => item.id === "contact");
-  const activeIndex = sectionLinks.findIndex((item) => item.id === activeSection);
+  const activeIndex = NAV_ITEMS.findIndex((item) => item.id === activeSection);
 
   return (
     <>
@@ -519,6 +519,7 @@ export function SiteHeader() {
       {/* Large screens: a floating panel in the left gutter, centred
           vertically, with a marker that slides to the current section. */}
       <aside
+        data-docked={docked}
         className="nav-panel fixed left-5 top-1/2 z-40 hidden max-h-[calc(100dvh-2.5rem)] w-48 -translate-y-1/2 flex-col overflow-y-auto rounded-panel p-2 lg:flex"
         aria-label="Site"
       >
@@ -529,7 +530,7 @@ export function SiteHeader() {
             data-has-active={activeIndex >= 0}
           >
             <span aria-hidden="true" className="nav-panel__marker" />
-            {sectionLinks.map((item) => {
+            {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.id;
               return (
                 <li key={item.id}>
@@ -549,30 +550,56 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="mt-2 space-y-1.5 border-t border-hairline pt-3">
-          <a
-            href={personalInfo.resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => track("CV Download", { placement: "nav" })}
-            className="focus-ring flex h-10 items-center justify-center gap-1.5 rounded-chip border border-field-border text-[0.9375rem] font-medium text-ink transition-colors hover:border-accent hover:text-accent"
-          >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            Download CV
-          </a>
-          {contactLink && (
-            <a
-              href={toHome(contactLink.href)}
-              aria-current={activeSection === "contact" ? "true" : undefined}
-              className="focus-ring flex h-10 items-center justify-center rounded-chip bg-accent text-[0.9375rem] font-semibold text-on-accent transition-colors hover:bg-accent-soft"
-            >
-              {contactLink.label}
-            </a>
-          )}
-          <div className="flex items-center justify-between pl-2.5 pt-1">
-            <span className="meta">Theme</span>
-            <ThemeToggle />
+        {/* Quick-action CTAs reveal once the hero has scrolled out of view so
+            the hero owns the sole primary CTA above the fold. */}
+        <div className="nav-panel__ctas" inert={!docked}>
+          <div className="min-h-0 overflow-hidden">
+            <div className="mt-2 space-y-1.5 border-t border-hairline pt-3 pb-1">
+              <a
+                href={personalInfo.resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => track("CV Download", { placement: "nav" })}
+                className="focus-ring flex h-10 items-center justify-center gap-1.5 rounded-chip border border-field-border text-[0.9375rem] font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                Download CV
+              </a>
+              {contactLink && (
+                <a
+                  href={toHome(contactLink.href)}
+                  aria-current={activeSection === "contact" ? "true" : undefined}
+                  className="focus-ring flex h-10 items-center justify-center rounded-chip bg-accent text-[0.9375rem] font-semibold text-on-accent transition-colors hover:bg-accent-soft"
+                >
+                  {contactLink.label}
+                </a>
+              )}
+            </div>
           </div>
+        </div>
+
+        <div className="mt-2 flex items-center justify-between border-t border-hairline pt-2">
+          <div className="flex items-center gap-0.5">
+            <a
+              href={personalInfo.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${personalInfo.name} on GitHub`}
+              className="focus-ring flex h-11 w-11 items-center justify-center rounded-chip text-faint transition-colors hover:bg-panel-raised hover:text-ink"
+            >
+              <GitHubIcon className="h-4 w-4" />
+            </a>
+            <a
+              href={personalInfo.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${personalInfo.name} on LinkedIn`}
+              className="focus-ring flex h-11 w-11 items-center justify-center rounded-chip text-faint transition-colors hover:bg-panel-raised hover:text-ink"
+            >
+              <LinkedInIcon className="h-4 w-4" />
+            </a>
+          </div>
+          <ThemeToggle />
         </div>
       </aside>
 

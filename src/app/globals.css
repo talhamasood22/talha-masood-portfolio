@@ -32,6 +32,8 @@
   --series-1: #3987e5;
   --series-2: #d95926;
   --series-3: #199e70;
+  --grain-opacity: 0.032;
+  --grain-blend: overlay;
 
   color-scheme: dark;
 }
@@ -59,6 +61,8 @@
   --series-1: #2a78d6;
   --series-2: #eb6834;
   --series-3: #1baf7a;
+  --grain-opacity: 0.018;
+  --grain-blend: multiply;
 
   color-scheme: light;
 }
@@ -135,6 +139,7 @@ html {
 }
 
 body {
+  position: relative;
   background-color: var(--page);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -159,6 +164,22 @@ body {
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: var(--selection-bg);
   transition: background-color 240ms ease, color 240ms ease;
+}
+
+/* Subtle static SVG grain scoped to the top wash band: eliminates dark-mode
+   radial-gradient banding and adds fine matte-paper texture in light mode. */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: min(96vh, 920px);
+  pointer-events: none;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
+  mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
 }
 
 /* Buttons and links get the tap immediately, with no 300 ms double-tap wait. */
@@ -513,6 +534,54 @@ h4,
 
 .nav-panel__list[data-has-active="true"] .nav-panel__marker {
   opacity: 1;
+}
+
+/* Quick-action CTAs in the left rail stay collapsed while the hero is on
+   screen so the hero holds the single primary CTA above the fold. */
+.nav-panel__ctas {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  transition: grid-template-rows 320ms var(--ease-out-quint), opacity 220ms ease;
+}
+
+.nav-panel[data-docked="true"] .nav-panel__ctas {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-panel__ctas {
+    transition: none;
+  }
+}
+
+/* Hero portrait tonal framing: inner hairline ring on both themes plus gentle
+   tonal softening and a faint bottom vignette in dark mode. */
+.profile-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  background: linear-gradient(to top, rgb(10 16 21 / 0.32) 0%, transparent 38%);
+}
+
+[data-theme="light"] .profile-frame::after {
+  box-shadow: inset 0 0 0 1px rgb(13 20 25 / 0.08);
+  background: none;
+}
+
+:root .profile-photo,
+[data-theme="dark"] .profile-photo {
+  filter: brightness(0.92) contrast(1.04);
+}
+
+[data-theme="light"] .profile-photo {
+  filter: none;
 }
 
 /* The clip window the header name rises through. */
@@ -932,11 +1001,18 @@ h4,
   position: relative;
   height: clamp(22rem, 55vh, 32rem);
   overflow: hidden;
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-panel);
   background-color: var(--panel);
   background-image: radial-gradient(var(--hairline-strong) 1px, transparent 1px);
   background-size: 18px 18px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 12px 32px -24px rgb(0 0 0 / 0.6);
+}
+
+[data-theme="light"] .rg-canvas {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 10px 28px -22px rgb(13 20 25 / 0.16);
 }
 
 .rg-hint {
