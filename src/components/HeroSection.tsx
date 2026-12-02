@@ -2,14 +2,15 @@ import React from "react";
 import { ArrowDown, Download } from "lucide-react";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { Availability } from "@/components/Availability";
+import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { TrackedCvLink } from "@/components/TrackedCvLink";
 import { SmoothHashLink } from "@/components/SmoothHashLink";
 import { personalInfo } from "@/data/portfolio";
 
 /**
- * The opening screen: who, and in one first-person line what he builds and
- * for whom. The proof lives in the sections below, told once.
+ * The opening screen: who, what he builds, and core stack. The proof lives in
+ * the sections below, told once.
  *
  * The name is a plain <h1> in normal flow. On large screens the name and the
  * title under it travel and shrink into the pill at the top centre as you
@@ -44,9 +45,22 @@ export function HeroSection() {
 
         <div className="mt-8 grid gap-12 md:grid-cols-12 md:gap-8 lg:mt-10 lg:gap-10">
           <div className="md:col-span-7 lg:col-span-8">
-            <p className="max-w-[52ch] text-lede text-ink text-pretty">
+            <p className="max-w-[54ch] text-lede text-ink text-pretty">
               {personalInfo.headline}
             </p>
+
+            {/* Core stack: lets technical recruiters confirm fit in seconds. */}
+            <ul
+              aria-label="Core technologies"
+              className="mt-4 flex flex-wrap gap-1.5"
+            >
+              {personalInfo.coreStack.map((tech) => (
+                <li key={tech}>
+                  <Badge>{tech}</Badge>
+                </li>
+              ))}
+            </ul>
+
             {/* Start date and location, on the first screen on every device:
                 what a recruiter screens on before anything else. */}
             <Availability className="mt-4" />
@@ -58,7 +72,7 @@ export function HeroSection() {
               <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
             </SmoothHashLink>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-5 flex flex-wrap items-center gap-3">
               <ButtonLink href="#contact" variant="primary" size="lg">
                 Get in touch
               </ButtonLink>
@@ -71,6 +85,7 @@ export function HeroSection() {
                 icon={<Download className="h-4 w-4" aria-hidden="true" />}
               >
                 Download CV
+                <span className="sr-only"> (opens in a new tab)</span>
               </TrackedCvLink>
             </div>
           </div>

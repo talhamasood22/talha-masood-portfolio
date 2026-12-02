@@ -26,6 +26,8 @@ export interface PersonalInfo {
   title: string;
   /** The hero lede under the name. */
   headline: string;
+  /** Core technologies surfaced above the fold for fast recruiter screening. */
+  coreStack: string[];
   location: string;
   email: string;
   phone: string;
@@ -81,6 +83,8 @@ export interface ExperienceItem {
   location: string;
   period: string;
   employmentType: string;
+  /** Compact quantified outcomes surfaced at the top of the card for quick scanning. */
+  highlights?: string[];
   /** The role told as a short story, first person, one paragraph per entry. */
   story: string[];
   /** Collapsible technical notes surfaced inside the experience card. */
@@ -158,9 +162,16 @@ export const NAV_ITEMS: NavItem[] = [
 
 export const personalInfo: PersonalInfo = {
   name: "Talha Masood",
-  title: "Full-stack engineer",
+  title: "Full-stack software engineer",
   headline:
-    "Over four years building software: two and a half full-time on production web and mobile apps, then two part-time on research and test tooling alongside my M.Sc. Right now I'm a full-stack engineer at Proxima Fusion, working across frontend, backend and DevOps, and both using and building agentic workflows.",
+    "Over four years building software across production web and mobile apps, test automation, and research tooling. Currently a full-stack engineer at Proxima Fusion working across frontend, backend, DevOps, and agentic workflows.",
+  coreStack: [
+    "TypeScript",
+    "React / Next.js",
+    "Python / FastAPI",
+    "Node.js",
+    "Terraform / Docker",
+  ],
   location: "Stuttgart, Germany",
   // Contact details live in .env.local (gitignored) so they never reach the repo.
   // See .env.example.
@@ -168,7 +179,8 @@ export const personalInfo: PersonalInfo = {
   phone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "",
   linkedin: "https://linkedin.com/in/talhamasood22",
   github: "https://github.com/talhamasood22",
-  availability: "Working student while finishing my M.Sc. · full-time from October 2027",
+  availability:
+    "Open to Master's thesis & working-student roles · full-time from October 2027",
   workLocation: "Based in Stuttgart · open to roles across Germany and remote",
   resumeUrl: "/Talha_Masood_Resume.pdf",
   /** Only used on the link-preview card (opengraph-image), not on the page. */
@@ -257,6 +269,11 @@ export const experiences: ExperienceItem[] = [
     location: "Munich, Germany",
     period: "May 2026 – Present",
     employmentType: "Working student",
+    highlights: [
+      "96% smaller graphs (1,388 → 52)",
+      "~5 min PR preview deploys",
+      "Building tooling for 40+ scientists & AI agents",
+    ],
     story: [
       "I work across the whole stack: frontend, backend and DevOps, and I both use and build agentic workflows. Most of it goes into the internal tools Proxima's scientists use to run and keep track of their computations.",
       "The piece I'm proudest of is the task-run graph. Lineages had grown so dense they stopped being useful, so I designed an aggregation that groups runs by the object they act on, their direction and their task type, without merging lineages that are genuinely independent. On the worst production graph it cut 1,388 nodes to 52.",
@@ -288,6 +305,11 @@ export const experiences: ExperienceItem[] = [
     location: "Sindelfingen, Germany",
     period: "Sep 2024 – Apr 2026",
     employmentType: "Working student",
+    highlights: [
+      "+70% test throughput (25 → 44/day)",
+      "80% less manual review time",
+      "~6 min Docker/Jenkins deploys",
+    ],
     story: [
       "I joined the over-the-air antenna testing team, which measures how well a car's antennas perform.",
       "The test benches were the bottleneck, so I wrote a scheduler that runs tests concurrently on whichever benches are free: throughput went from about 25 tests a day to 44 (+70%).",
@@ -303,6 +325,11 @@ export const experiences: ExperienceItem[] = [
     location: "Lahore, Pakistan",
     period: "Oct 2021 – Apr 2024",
     employmentType: "Full-time",
+    highlights: [
+      "100K+ UAE users (Profolio)",
+      "+20% agent lead conversion",
+      "10,000+ agents on ProConnect",
+    ],
     story: [
       "Two and a half years on Profolio, a mobile and web app for real-estate agents in the UAE, serving more than 100,000 users. I was one of three engineers building the new app, working with the project and product managers and directly with the product designers on design and UX decisions.",
       "I built TruLeads, which sorts leads by how agents have actually interacted with them and lifted agent conversion by 20%, and ProConnect, where about 10,000 agents share listings and coordinate deals over real-time chat. Reworking key mobile flows with the product team brought 15% more app downloads.",
