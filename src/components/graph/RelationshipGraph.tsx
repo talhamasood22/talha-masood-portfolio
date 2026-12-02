@@ -151,10 +151,11 @@ function GraphCanvas({ caption }: { caption: string }) {
   // always fits everything, as the wall of nodes is the point.
   const shapeKey = `${mode}:${expanded.join(",")}:${resetCount}:${vertical}`;
   useEffect(() => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const id = window.setTimeout(() => {
       fitView({
         padding: narrow ? FIT_PADDING_NARROW : FIT_PADDING,
-        duration: 450,
+        duration: reducedMotion ? 0 : 450,
         maxZoom: 1,
         minZoom: vertical ? NARROW_MIN_ZOOM : undefined,
       });

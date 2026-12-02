@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Mail, Send } from "lucide-react";
+import { Check, Copy, Mail, Send } from "lucide-react";
+import { track } from "@vercel/analytics";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 
@@ -13,19 +14,46 @@ interface ContactFormProps {
 const EMPTY_FORM = { name: "", company: "", subject: "", message: "" };
 const MESSAGE_MAX = 2000;
 const SUBJECTS_ID = "contact-subjects";
+const MESSAGE_COUNT_ID = "contact-message-count";
 
 const fieldStyles =
   "w-full rounded-chip border border-field-border bg-page px-3.5 py-3 text-[1rem] text-ink placeholder:text-faint transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/40";
 
+function buildDraftBody(data: typeof EMPTY_FORM): string {
+  const name = data.name.trim();
+  const company = data.company.trim();
+  const message = data.message.trim();
+
+  const heading = [
+    name ? `Name: ${name}` : null,
+    company ? `Organization: ${company}` : null,
+  ]
+    .filter((line): line is string => line !== null)
+    .join("\r\n");
+
+  return [heading, message].filter(Boolean).join("\r\n\r\n");
+}
+
 /**
- * Writes an email draft from the form and hands it to the visitor's mail app.
+ * Writes an email draft from the form and hands it to the visitor's mail app,
+ * with a one-click clipboard copy fallback for browser-webmail users.
  * Nothing is transmitted from this page.
  */
 export function ContactForm({ email, subjects }: ContactFormProps) {
   const [draftHref, setDraftHref] = useState<string | null>(null);
+  const [draftBody, setDraftBody] = useState("");
+  const [copied, setCopied] = useState(false);
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [announcement, setAnnouncement] = useState("");
   const draftHeadingRef = useRef<HTMLHeadingElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+    };
+  }, []);
 
   // The form is replaced by the confirmation, so move focus to its heading
   // rather than leaving it on a button that no longer exists.
@@ -36,36 +64,65 @@ export function ContactForm({ email, subjects }: ContactFormProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Every field is optional, so leave out the parts that were left blank
-    // rather than sending a draft with empty labels in it.
-    const heading = [
-      formData.name ? `Name: ${formData.name}` : null,
-      formData.company ? `Organization: ${formData.company}` : null,
-    ]
-      .filter((line) => line !== null)
-      .join("\r\n");
-
-    const body = [heading, formData.message]
-      .filter((part) => part.trim() !== "")
-      .join("\r\n\r\n");
-
-    const subject = formData.subject
-      ? `subject=${encodeURIComponent(formData.subject)}&`
+    // Every field is optional so visitors can also open a blank addressed draft.
+    const body = buildDraftBody(formData);
+    const trimmedSubject = formData.subject.trim();
+    const subjectParam = trimmedSubject
+      ? `subject=${encodeURIComponent(trimmedSubject)}&`
       : "";
 
-    const mailto = `mailto:${email}?${subject}body=${encodeURIComponent(
+    const mailto = `mailto:${email}?${subjectParam}body=${encodeURIComponent(
       body
     )}`;
 
+    setDraftBody(body);
     setDraftHref(mailto);
+    setCopied(false);
     setAnnouncement("Email draft prepared.");
+    track("Contact Draft Opened", {
+      hasPresetSubject: subjects.includes(trimmedSubject),
+    });
     window.location.href = mailto;
   };
 
-  const resetDraft = () => {
+  const handleCopyMessage = async () => {
+    const trimmedSubject = formData.subject.trim();
+    const text = [
+      email ? `To: ${email}` : null,
+      trimmedSubject ? `Subject: ${trimmedSubject}` : null,
+      draftBody || buildDraftBody(formData),
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+
+    if (!text) return;
+
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setAnnouncement("Message copied to clipboard.");
+      track("Contact Message Copied");
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setAnnouncement("Could not copy automatically. Use the mail link instead.");
+    }
+  };
+
+  const editDraft = () => {
     setDraftHref(null);
+    setCopied(false);
+    setAnnouncement("Returned to message form.");
+    requestAnimationFrame(() => nameInputRef.current?.focus());
+  };
+
+  const clearDraft = () => {
+    setDraftHref(null);
+    setDraftBody("");
+    setCopied(false);
     setFormData(EMPTY_FORM);
     setAnnouncement("Form cleared.");
+    requestAnimationFrame(() => nameInputRef.current?.focus());
   };
 
   return (
@@ -86,7 +143,8 @@ export function ContactForm({ email, subjects }: ContactFormProps) {
             Your email draft should open now
           </h4>
           <p className="mt-1.5 text-small text-muted">
-            If your mail app did not open, use the button below, or write to{" "}
+            Using webmail or didn&apos;t see a window? Copy the message below, or
+            write to{" "}
             <a
               href={`mailto:${email}`}
               className="focus-ring rounded text-accent underline underline-offset-2"
@@ -102,10 +160,27 @@ export function ContactForm({ email, subjects }: ContactFormProps) {
               size="sm"
               icon={<Send className="h-4 w-4 text-on-accent" aria-hidden="true" />}
             >
-              Open the draft again
+              Open draft again
             </ButtonLink>
-            <Button variant="outline" size="sm" onClick={resetDraft}>
-              Write another message
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleCopyMessage}
+              icon={
+                copied ? (
+                  <Check className="h-4 w-4 text-status" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                )
+              }
+            >
+              {copied ? "Copied message" : "Copy message"}
+            </Button>
+            <Button variant="outline" size="sm" onClick={editDraft}>
+              Edit message
+            </Button>
+            <Button variant="outline" size="sm" onClick={clearDraft}>
+              Start fresh
             </Button>
           </div>
         </div>
@@ -120,6 +195,7 @@ export function ContactForm({ email, subjects }: ContactFormProps) {
                 Full name
               </label>
               <input
+                ref={nameInputRef}
                 id="contact-name"
                 name="name"
                 type="text"
@@ -188,25 +264,46 @@ export function ContactForm({ email, subjects }: ContactFormProps) {
               rows={5}
               maxLength={MESSAGE_MAX}
               autoComplete="off"
+              aria-describedby={MESSAGE_COUNT_ID}
               value={formData.message}
               onChange={(e) => setFormData({ ...formData, message: e.target.value })}
               placeholder="Team, technical scope, and what you are hiring for…"
               className={fieldStyles}
             />
-            <p className="meta mt-1.5">
+            <p id={MESSAGE_COUNT_ID} className="meta mt-1.5">
               {formData.message.length} / {MESSAGE_MAX}
             </p>
           </div>
 
-          <Button
-            type="submit"
-            variant="primary"
-            size="md"
-            className="w-full sm:w-auto"
-            icon={<Send className="h-4 w-4 text-on-accent" aria-hidden="true" />}
-          >
-            Open email draft
-          </Button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button
+              type="submit"
+              variant="primary"
+              size="md"
+              className="w-full sm:w-auto"
+              icon={<Send className="h-4 w-4 text-on-accent" aria-hidden="true" />}
+            >
+              Open email draft
+            </Button>
+            {formData.message.trim() && (
+              <Button
+                type="button"
+                variant="outline"
+                size="md"
+                onClick={handleCopyMessage}
+                className="w-full sm:w-auto"
+                icon={
+                  copied ? (
+                    <Check className="h-4 w-4 text-status" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-4 w-4" aria-hidden="true" />
+                  )
+                }
+              >
+                {copied ? "Copied message" : "Copy message"}
+              </Button>
+            )}
+          </div>
         </form>
       )}
     </>

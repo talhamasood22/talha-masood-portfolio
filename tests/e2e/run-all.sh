@@ -10,8 +10,6 @@ ROOT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 NODE_BIN=""
 if command -v node >/dev/null 2>&1; then
   NODE_BIN="node"
-elif [ -x "/Users/home/Library/Application Support/Antigravity/bin/agy-node" ]; then
-  NODE_BIN="/Users/home/Library/Application Support/Antigravity/bin/agy-node"
 elif [ -x "/usr/local/bin/node" ]; then
   NODE_BIN="/usr/local/bin/node"
 else

@@ -40,6 +40,7 @@ export function ExperienceSection({ experiences, lede }: ExperienceSectionProps)
   const cardRefs = useRef<(HTMLLIElement | null)[]>([]);
   const activeRef = useRef(0);
   const [active, setActive] = useState(0);
+  const [pinnedMode, setPinnedMode] = useState(false);
 
   useEffect(() => {
     const runway = runwayRef.current;
@@ -55,6 +56,7 @@ export function ExperienceSection({ experiences, lede }: ExperienceSectionProps)
 
     const syncLayout = () => {
       pinned = pinQuery.matches;
+      setPinnedMode(pinned);
       const metrics = pinMetrics(runway);
       distance = metrics.distance;
       pinTop = metrics.pinTop;
@@ -199,6 +201,7 @@ export function ExperienceSection({ experiences, lede }: ExperienceSectionProps)
                     ref={(el) => {
                       cardRefs.current[i] = el;
                     }}
+                    inert={pinnedMode && i !== active}
                     data-state={
                       i === active ? "active" : i < active ? "before" : "after"
                     }
@@ -219,6 +222,7 @@ export function ExperienceSection({ experiences, lede }: ExperienceSectionProps)
                         <dd>
                           <h3 className="text-h3 font-semibold text-ink text-balance">
                             {exp.role}
+                            <span className="sr-only"> — {exp.company}</span>
                           </h3>
                         </dd>
                         <dt>Date</dt>
@@ -229,6 +233,23 @@ export function ExperienceSection({ experiences, lede }: ExperienceSectionProps)
                           {exp.employmentType && ` · ${exp.employmentType.toLowerCase()}`}
                         </dd>
                       </dl>
+
+                      {exp.highlights && exp.highlights.length > 0 && (
+                        <ul
+                          aria-label={`${exp.company} key outcomes`}
+                          className="font-ui mt-4 flex flex-wrap gap-1.5"
+                        >
+                          {exp.highlights.map((item) => (
+                            <li
+                              key={item}
+                              className="inline-flex items-center rounded-chip border border-hairline bg-panel-raised/50 px-2.5 py-1 text-[0.75rem] font-medium leading-snug text-ink tabular-nums"
+                            >
+                              {item}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
                       {/* The role as a short story: the first paragraph sets
                           the scene, the rest is what he did there. */}
                       <div className="exp__measure mt-4 max-w-[66ch] space-y-3">

@@ -1,3 +1,5 @@
+let cancelActiveScroll: (() => void) | null = null;
+
 /**
  * An eased scroll to a page offset. The browser's own smooth scroll is
  * near-instant over long distances in some engines, so this drives it: the
@@ -5,6 +7,8 @@
  * input from the visitor hands control straight back to them.
  */
 export function easeScrollTo(target: number) {
+  cancelActiveScroll?.();
+
   const max = document.documentElement.scrollHeight - window.innerHeight;
   const end = Math.max(0, Math.min(target, max));
   const start = window.scrollY;
@@ -29,7 +33,9 @@ export function easeScrollTo(target: number) {
     window.removeEventListener("wheel", stop);
     window.removeEventListener("touchstart", stop);
     window.removeEventListener("keydown", stop);
+    if (cancelActiveScroll === stop) cancelActiveScroll = null;
   };
+  cancelActiveScroll = stop;
 
   const step = (now: number) => {
     const t = Math.min(1, (now - begin) / duration);
@@ -57,7 +63,13 @@ export function scrollToTop() {
  * Returns false if there is no such element, so the link can do its default.
  */
 export function scrollToHash(hash: string) {
-  const el = document.getElementById(decodeURIComponent(hash.replace(/^#/, "")));
+  let id: string;
+  try {
+    id = decodeURIComponent(hash.replace(/^#/, ""));
+  } catch {
+    return false;
+  }
+  const el = document.getElementById(id);
   if (!el) return false;
   const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
   const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;

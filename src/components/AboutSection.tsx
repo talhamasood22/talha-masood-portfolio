@@ -50,6 +50,28 @@ export function AboutSection() {
                 </dl>
               </div>
             )}
+
+            {aboutInfo.endorsements.length > 0 && (
+              <div className="mt-10">
+                <h3 className="meta">From recommendations</h3>
+                <div className="mt-4 grid gap-6 sm:grid-cols-2">
+                  {aboutInfo.endorsements.map(({ quote, author, role }) => (
+                    <figure
+                      key={author}
+                      className="border-l-2 border-hairline-strong pl-4"
+                    >
+                      <blockquote className="text-small leading-relaxed text-ink text-pretty">
+                        &ldquo;{quote}&rdquo;
+                      </blockquote>
+                      <figcaption className="font-ui mt-3 text-[0.8125rem] leading-snug">
+                        <span className="font-medium text-ink">{author}</span>
+                        <span className="block text-faint">{role}</span>
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

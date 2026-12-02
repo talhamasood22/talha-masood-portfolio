@@ -1,16 +1,19 @@
 /**
- * Canonical site origin used for absolute URLs in metadata, Open Graph tags and
- * the sitemap. Set NEXT_PUBLIC_SITE_URL at build time (Vercel URL or
- * custom domain); localhost is only a development fallback.
+ * Canonical site origin used for absolute URLs in metadata, Open Graph tags,
+ * JSON-LD structured data, and the sitemap. Prefers NEXT_PUBLIC_SITE_URL, then
+ * Vercel's automatic production/preview URL, and defaults to the live domain.
  */
-const configured = process.env.NEXT_PUBLIC_SITE_URL;
-
-if (!configured && process.env.NODE_ENV === "production") {
-  // Not fatal: local production builds and the e2e suite run without it. A
-  // deployed build without it would point canonical URLs at localhost.
-  console.warn(
-    "[site] NEXT_PUBLIC_SITE_URL is not set; canonical, Open Graph and sitemap URLs will use http://localhost:3000."
-  );
+function normalizeOrigin(raw: string): URL {
+  const trimmed = raw.trim();
+  const withProtocol = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`;
+  return new URL(withProtocol);
 }
 
-export const SITE_URL = new URL(configured ?? "http://localhost:3000");
+const configured =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+  process.env.VERCEL_URL;
+
+export const SITE_URL = normalizeOrigin(configured || "https://talhamasood.dev");

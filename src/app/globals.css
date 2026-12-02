@@ -32,6 +32,7 @@
   --series-1: #3987e5;
   --series-2: #d95926;
   --series-3: #199e70;
+  --on-series: #0a1015;
   --grain-opacity: 0.032;
   --grain-blend: overlay;
 
@@ -58,9 +59,10 @@
   --field-border: #7b8fa0;
   --wash: rgb(110 160 200 / 0.55);
   --fail: #b4323a;
-  --series-1: #2a78d6;
-  --series-2: #eb6834;
-  --series-3: #1baf7a;
+  --series-1: #1e62b5;
+  --series-2: #c94c1a;
+  --series-3: #138a5e;
+  --on-series: #ffffff;
   --grain-opacity: 0.018;
   --grain-blend: multiply;
 
@@ -884,15 +886,6 @@ h4,
     padding: 1.25rem 1.5rem;
   }
 
-  .exp__card ul.exp__measure > :not(:last-child) {
-    margin-block-end: 0.375rem;
-  }
-
-  .exp__card p.exp__measure.meta {
-    margin-top: 1rem;
-    padding-top: 0.75rem;
-  }
-
   .exp__card[data-state="before"] {
     transform: translate3d(0, -2rem, 0) scale(0.985);
   }
@@ -941,5 +934,49 @@ h4,
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Print stylesheet ----------------------------------------------------
+   Ensures recruiters printing or saving the page to PDF get clean content
+   with all experience roles expanded and no overlapping floating chrome. */
+@media print {
+  .site-header,
+  .site-dock,
+  .nav-panel,
+  .site-drawer,
+  .exp__rail,
+  .exp__spacer {
+    display: none !important;
+  }
+
+  body > div {
+    padding-left: 0 !important;
+  }
+
+  .exp__stage {
+    position: static !important;
+  }
+
+  .exp__cards {
+    display: block !important;
+  }
+
+  .exp__cards > * {
+    grid-area: auto !important;
+    margin-bottom: 1.25rem;
+    break-inside: avoid;
+  }
+
+  .exp__card {
+    max-height: none !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+
+  .exp__card-head {
+    display: block !important;
   }
 }

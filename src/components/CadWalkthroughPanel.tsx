@@ -91,9 +91,15 @@ function CheckStep({ part }: { part: WalkthroughPart }) {
           <div key={m.label} className="bg-panel p-4">
             <dt className="font-ui flex items-center gap-1.5 text-[0.8125rem] text-muted">
               {m.ok ? (
-                <Check className="h-3.5 w-3.5 text-status" aria-label="Matches" />
+                <>
+                  <Check className="h-3.5 w-3.5 text-status" aria-hidden="true" />
+                  <span className="sr-only">Matches: </span>
+                </>
               ) : (
-                <X className="h-3.5 w-3.5 text-[var(--fail)]" aria-label="Doesn't match" />
+                <>
+                  <X className="h-3.5 w-3.5 text-[var(--fail)]" aria-hidden="true" />
+                  <span className="sr-only">Does not match: </span>
+                </>
               )}
               {m.label}
             </dt>
@@ -180,7 +186,7 @@ function Verdict({ part }: { part: WalkthroughPart }) {
         <Legend />
       </div>
 
-      <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-hairline pt-5">
+      <dl className="mt-6 grid grid-cols-1 gap-4 border-t border-hairline pt-5 sm:grid-cols-3">
         {part.stats.map((s) => (
           <div key={s.label}>
             <dt className="font-ui text-[0.8125rem] text-muted">{s.label}</dt>
@@ -285,8 +291,9 @@ export default function CadWalkthroughPanel({
       <div
         id="cad-step-panel"
         role="tabpanel"
+        tabIndex={0}
         aria-labelledby={`cad-step-${step}`}
-        className="mt-4 rounded-lg border border-hairline-strong bg-[color-mix(in_srgb,var(--page)_55%,var(--panel))] p-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] sm:p-7"
+        className="focus-ring mt-4 rounded-lg border border-hairline-strong bg-[color-mix(in_srgb,var(--page)_55%,var(--panel))] p-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] sm:p-7"
       >
         <div className="font-ui flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-hairline pb-4">
           <p className="text-base font-semibold text-ink">{part.name}</p>

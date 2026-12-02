@@ -74,15 +74,40 @@ export function ObjectNode({ data }: NodeProps<Node<ObjectNodeData>>) {
 function AnchorMenu() {
   const { available, menuOpen, setMenuOpen, add, addAll } = useActions();
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
-  // Close on Escape or a click anywhere else.
+  // Close on Escape or a click anywhere else, and focus the first item on open.
   useEffect(() => {
     if (!menuOpen) return;
+    const items = listRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]');
+    items?.[0]?.focus();
+
     const onDown = (event: PointerEvent) => {
       if (!ref.current?.contains(event.target as globalThis.Node)) setMenuOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMenuOpen(false);
+        triggerRef.current?.focus();
+        return;
+      }
+      if (!items || items.length === 0) return;
+      const idx = Array.from(items).indexOf(document.activeElement as HTMLButtonElement);
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        items[(idx + 1 + items.length) % items.length]?.focus();
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        items[(idx - 1 + items.length) % items.length]?.focus();
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        items[0]?.focus();
+      } else if (event.key === "End") {
+        event.preventDefault();
+        items[items.length - 1]?.focus();
+      }
     };
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
@@ -97,6 +122,7 @@ function AnchorMenu() {
   return (
     <div ref={ref} className="rg-menu nodrag nopan">
       <button
+        ref={triggerRef}
         type="button"
         className="rg-plus focus-ring"
         aria-haspopup="menu"
@@ -109,8 +135,15 @@ function AnchorMenu() {
       </button>
 
       {menuOpen && (
-        <div role="menu" className="rg-menu__list">
-          <p className="rg-menu__title">Tasks that use this object</p>
+        <div
+          ref={listRef}
+          role="menu"
+          aria-labelledby="rg-anchor-menu-title"
+          className="rg-menu__list"
+        >
+          <p id="rg-anchor-menu-title" className="rg-menu__title">
+            Tasks that use this object
+          </p>
           {available.map((task) => (
             <button
               key={task.key}

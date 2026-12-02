@@ -4,8 +4,9 @@ import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 
 const GraphPlaceholder = () => (
-  <div className="rg">
-    <div className="rg-canvas" aria-hidden="true" />
+  <div className="rg" aria-hidden="true">
+    <div className="mb-3 h-[5.25rem] rounded-chip border border-hairline bg-panel/40" />
+    <div className="rg-canvas" />
   </div>
 );
 

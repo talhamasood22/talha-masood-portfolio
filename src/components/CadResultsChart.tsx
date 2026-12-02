@@ -64,9 +64,8 @@ function BarChart({ metric }: { metric: Metric }) {
               <div className="relative flex flex-col" style={{ gap: GAP }}>
                 {MODELS.map((model) => {
                   const score = row[model.id];
-                  // Label the best bar once per row; a row where everyone scored 0 gets none.
-                  const labelled =
-                    best[0] === model.id && !(longerIsBetter && score.value === 0);
+                  const isBest =
+                    best.includes(model.id) && !(longerIsBetter && score.value === 0);
                   const inside = score.value > 0.82;
                   return (
                     <div key={model.id} className="group relative" style={{ height: BAR }}>
@@ -77,18 +76,22 @@ function BarChart({ metric }: { metric: Metric }) {
                           backgroundColor: SERIES[model.id].color,
                         }}
                       />
-                      {labelled && (
-                        <span
-                          className={cn(
-                            "absolute top-1/2 -translate-y-1/2 whitespace-nowrap font-mono text-[0.75rem] font-semibold leading-none tabular-nums",
-                            inside ? "-translate-x-full pr-1.5 text-[#0a1015]" : "pl-1.5 text-ink"
-                          )}
-                          style={{ left: `${score.value * 100}%` }}
-                        >
-                          {fmt(score, metric)}
-                          {best.length > 1 && <span className="font-normal opacity-75"> tie</span>}
-                        </span>
-                      )}
+                      <span
+                        className={cn(
+                          "absolute top-1/2 -translate-y-1/2 whitespace-nowrap font-mono text-[0.6875rem] leading-none tabular-nums",
+                          inside
+                            ? "-translate-x-full pr-1.5 text-[var(--on-series)]"
+                            : "pl-1.5",
+                          !inside && (isBest ? "font-semibold text-ink" : "text-faint"),
+                          inside && isBest && "font-semibold"
+                        )}
+                        style={{ left: `${score.value * 100}%` }}
+                      >
+                        {fmt(score, metric)}
+                        {isBest && best.length > 1 && best[0] === model.id && (
+                          <span className="font-normal opacity-75"> tie</span>
+                        )}
+                      </span>
                       <span className="pointer-events-none absolute bottom-full left-0 z-10 mb-1 hidden whitespace-nowrap rounded-md border border-hairline bg-panel-raised px-2 py-1 text-[0.75rem] text-ink shadow-sm group-hover:block">
                         {model.name}, {task.name}: {fmt(score, metric)}
                       </span>
@@ -214,7 +217,11 @@ export default function CadResultsChart() {
         ))}
       </div>
 
-      <div className="mt-5" aria-live="polite">
+      <p role="status" aria-live="polite" className="sr-only">
+        Showing {metric.label}. {metric.finding}
+      </p>
+
+      <div className="mt-5">
         <p className="max-w-[68ch] text-small text-muted">{metric.definition}</p>
         <ul className="font-ui mt-3 flex flex-wrap gap-x-4 gap-y-1" aria-label="Legend">
           {MODELS.map((m) => (

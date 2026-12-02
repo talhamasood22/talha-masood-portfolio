@@ -11,11 +11,11 @@ export const graphShowcase = {
     },
     {
       label: "Approach",
-      text: "Runs of the same task type collapse into one node you can step through. Task groups are added on demand from a + menu, so you build the path you care about one step at a time.",
+      text: "Isolated rendering and state layers with a lineage-preserving aggregation algorithm: runs of the same task type collapse into one node you can step through, and task groups expand on demand from a + menu.",
     },
     {
       label: "Result",
-      text: "On the worst-case graph in Proxima's production data: 1,388 → 52 nodes and 1,888 → 53 edges.",
+      text: "Cut visible complexity by 96% on Proxima's worst-case production graph (1,388 → 52 nodes, 1,888 → 53 edges), letting scientists trace a failed run in seconds.",
     },
   ],
 };
