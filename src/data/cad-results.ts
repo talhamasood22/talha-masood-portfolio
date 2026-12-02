@@ -112,7 +112,7 @@ export const METRICS: Metric[] = [
     decimals: 3,
     agent: "Generation",
     label: "Shape Error",
-    definition: "How far the built part was from the correct one; 0 is a perfect match.",
+    definition: "Normalized point-cloud distance against the ground-truth STL model; 0 is a perfect match.",
     better: "lower",
     finding:
       "Qwen2.5-Coder-7B-Instruct's parts were closest on average. On the chair the score stops meaning much: no model built a complete chair.",
@@ -144,7 +144,7 @@ export const METRICS: Metric[] = [
   {
     id: "feedback",
     agent: "Feedback",
-    label: "Correct verdicts",
+    label: "Correct Verdicts",
     definition: "Share of runs where the feedback agent's pass/fail verdict was right.",
     better: "higher",
     finding:
@@ -160,4 +160,4 @@ export const METRICS: Metric[] = [
 ];
 
 /** The metrics the page shows; the rest stay here, verified, for reference. */
-export const SHOWN_METRIC_IDS = ["requirements", "compile", "pointcloud"] as const;
+export const SHOWN_METRIC_IDS = ["requirements", "compile", "pointcloud", "feedback"] as const;

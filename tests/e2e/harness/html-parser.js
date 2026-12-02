@@ -302,10 +302,15 @@ function loadDocument(workspaceDir = process.cwd()) {
   const sourceComponents = [
     'src/app/layout.tsx',
     'src/app/page.tsx',
+    'src/components/SectionHeader.tsx',
     'src/components/HeroSection.tsx',
     'src/components/AboutSection.tsx',
     'src/components/ExperienceSection.tsx',
+    'src/components/RelationshipGraphSection.tsx',
     'src/components/ProjectsSection.tsx',
+    'src/components/CadResults.tsx',
+    'src/components/CadResultsChart.tsx',
+    'src/components/CadWalkthrough.tsx',
     'src/components/EducationSection.tsx',
     'src/components/SkillsSection.tsx',
     'src/components/ContactSection.tsx',
@@ -316,9 +321,11 @@ function loadDocument(workspaceDir = process.cwd()) {
     'src/components/Footer.tsx',
     'src/components/ProfileAvatar.tsx',
     'src/components/Availability.tsx',
-    'src/components/DashList.tsx',
     'src/components/icons.tsx',
-    'src/data/portfolio.ts'
+    'src/data/portfolio.ts',
+    'src/data/cad-results.ts',
+    'src/data/cad-walkthrough.ts',
+    'src/data/graph-showcase.ts'
   ];
 
   let sourceContents = '';

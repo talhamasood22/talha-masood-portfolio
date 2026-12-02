@@ -26,6 +26,10 @@ export interface PersonalInfo {
   title: string;
   /** The hero lede under the name. */
   headline: string;
+  /** Concise SEO and social preview description (~150 chars). */
+  metaDescription: string;
+  /** Core technologies surfaced above the fold for fast recruiter screening. */
+  coreStack: string[];
   location: string;
   email: string;
   phone: string;
@@ -49,10 +53,17 @@ export interface AboutHonor {
   detail: string;
 }
 
+export interface Endorsement {
+  quote: string;
+  author: string;
+  role: string;
+}
+
 export interface AboutInfo {
   narrative: string[];
   pillars: AboutPillar[];
   honors: AboutHonor[];
+  endorsements: Endorsement[];
 }
 
 /** A company or university mark, served from public/logos. */
@@ -68,7 +79,7 @@ export interface EngineeringNote {
 }
 
 export interface EngineeringNotes {
-  /** Toggle button label, e.g. "Engineering notes" or "ProConnect™ architecture notes" */
+  /** Toggle button label, e.g. "Engineering notes" or "ProConnect architecture notes" */
   title: string;
   items: EngineeringNote[];
 }
@@ -81,6 +92,8 @@ export interface ExperienceItem {
   location: string;
   period: string;
   employmentType: string;
+  /** Compact quantified outcomes surfaced at the top of the card for quick scanning. */
+  highlights?: string[];
   /** The role told as a short story, first person, one paragraph per entry. */
   story: string[];
   /** Collapsible technical notes surfaced inside the experience card. */
@@ -158,9 +171,18 @@ export const NAV_ITEMS: NavItem[] = [
 
 export const personalInfo: PersonalInfo = {
   name: "Talha Masood",
-  title: "Full-stack engineer",
+  title: "Full-stack software engineer",
   headline:
-    "Over four years building software: two and a half full-time on production web and mobile apps, then two part-time on research and test tooling alongside my M.Sc. Right now I'm a full-stack engineer at Proxima Fusion, working across frontend, backend and DevOps, and both using and building agentic workflows.",
+    "Over four years building software across production web and mobile apps, test automation, and research tooling. Currently a full-stack engineer at Proxima Fusion working across frontend, backend, DevOps, and agentic workflows.",
+  metaDescription:
+    "Full-stack software engineer at Proxima Fusion (ex-Mercedes-Benz, Dubizzle; M.Sc. CS Stuttgart). TypeScript, React, Next.js, FastAPI, Python & agentic workflows.",
+  coreStack: [
+    "TypeScript",
+    "React / Next.js",
+    "Python / FastAPI",
+    "Node.js",
+    "Terraform / Docker",
+  ],
   location: "Stuttgart, Germany",
   // Contact details live in .env.local (gitignored) so they never reach the repo.
   // See .env.example.
@@ -168,10 +190,11 @@ export const personalInfo: PersonalInfo = {
   phone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "",
   linkedin: "https://linkedin.com/in/talhamasood22",
   github: "https://github.com/talhamasood22",
-  availability: "Working student while finishing my M.Sc. · full-time from October 2027",
+  availability:
+    "Open to Master's thesis & working-student roles · full-time from October 2027",
   workLocation: "Based in Stuttgart · open to roles across Germany and remote",
   resumeUrl: "/Talha_Masood_Resume.pdf",
-  /** Only used on the link-preview card (opengraph-image), not on the page. */
+  /** Headline proof numbers shown in the hero strip and link-preview card. */
   metrics: [
     {
       id: "graph-complexity",
@@ -181,7 +204,7 @@ export const personalInfo: PersonalInfo = {
     },
     {
       id: "test-throughput",
-      value: "70%",
+      value: "+70%",
       label: "More tests per day",
       context: "25 → 44 runs on Mercedes-Benz antenna test benches",
     },
@@ -219,19 +242,33 @@ export const aboutInfo: AboutInfo = {
   ],
   honors: [
     {
-      label: "FAST-NUCES",
-      detail:
-        "Agha Hasan Abedi Gold Medal (top of batch), three bronze medals, and six semesters on the Dean's List.",
-    },
-    {
       label: "M.Sc. Stuttgart",
       detail:
-        "1.0 in Service Management & Cloud Computing, 1.0 in Software Architecture Project, and 1.3 in Advanced Seminar.",
+        "84 ECTS completed (expected Oct 2027) — 1.0 in Service Management & Cloud Computing, 1.0 in Software Architecture Project, and 1.3 in Advanced Seminar.",
+    },
+    {
+      label: "FAST-NUCES",
+      detail:
+        "Agha Hasan Abedi Gold Medal (top of batch, CGPA 3.63/4.0), three bronze medals, six semesters on the Dean's List, and Programming Fundamentals TA.",
     },
     {
       label: "CureMD Award",
       detail:
         "Cash prize under the Young Inventors Program for the P.H.A.R.M.E.R. autonomous vertical-farming capstone.",
+    },
+  ],
+  endorsements: [
+    {
+      quote:
+        "He has a knack for thoroughly understanding the problem from various sources and then delivering the most effective solution in his capacity, all well within the specified timelines.",
+      author: "Ahmed Hassan Khan",
+      role: "Senior Project Manager, Team Bayut · Dubizzle / EMPG Labs",
+    },
+    {
+      quote:
+        "I have only seen a few students that have had an everlasting impression on me as Talha. He thinks out of the box and employs complete dedication towards his work.",
+      author: "Tamania Javaid",
+      role: "Assistant Professor & Capstone Advisor · FAST-NUCES",
     },
   ],
 };
@@ -257,9 +294,14 @@ export const experiences: ExperienceItem[] = [
     location: "Munich, Germany",
     period: "May 2026 – Present",
     employmentType: "Working student",
+    highlights: [
+      "96% smaller graphs (1,388 → 52)",
+      "~5 min PR preview deploys",
+      "40+ scientists & AI agents",
+    ],
     story: [
       "I work across the whole stack: frontend, backend and DevOps, and I both use and build agentic workflows. Most of it goes into the internal tools Proxima's scientists use to run and keep track of their computations.",
-      "The piece I'm proudest of is the task-run graph. Lineages had grown so dense they stopped being useful, so I designed an aggregation that groups runs by the object they act on, their direction and their task type, without merging lineages that are genuinely independent. On the worst production graph it cut 1,388 nodes to 52.",
+      "The piece I'm proudest of is the task-run graph. Lineages had grown so dense they stopped being useful, so I designed an aggregation that groups runs by the object they act on, their direction and their task type, without merging lineages that are genuinely independent. On the worst production graph it cut visible complexity by 96% (1,388 nodes to 52).",
       "I also made every pull request deploy its own staging-like environment in about five minutes. More than 40 scientists and the AI agents across the company use them: whoever opens the pull request shares the link with the people who asked for the change. And I built the explorer they use to find the failed, slow or uncommitted runs.",
     ],
     engineeringNotes: {
@@ -288,6 +330,11 @@ export const experiences: ExperienceItem[] = [
     location: "Sindelfingen, Germany",
     period: "Sep 2024 – Apr 2026",
     employmentType: "Working student",
+    highlights: [
+      "+70% test throughput (25 → 44/day)",
+      "80% less manual review time",
+      "~6 min Docker/Jenkins deploys",
+    ],
     story: [
       "I joined the over-the-air antenna testing team, which measures how well a car's antennas perform.",
       "The test benches were the bottleneck, so I wrote a scheduler that runs tests concurrently on whichever benches are free: throughput went from about 25 tests a day to 44 (+70%).",
@@ -303,12 +350,17 @@ export const experiences: ExperienceItem[] = [
     location: "Lahore, Pakistan",
     period: "Oct 2021 – Apr 2024",
     employmentType: "Full-time",
+    highlights: [
+      "100K+ UAE users (Profolio)",
+      "+20% agent lead conversion",
+      "10,000+ agents on ProConnect",
+    ],
     story: [
-      "Two and a half years on Profolio, a mobile and web app for real-estate agents in the UAE, serving more than 100,000 users. I was one of three engineers building the new app, working with the project and product managers and directly with the product designers on design and UX decisions.",
+      "Two and a half years on Team Bayut's Profolio platform (mobile and web) for real-estate agents in the UAE, serving more than 100,000 users. Promoted early from Associate to Software Engineer across the Laravel backend (Bayut Nova) and React Native mobile squads, working closely with product managers and designers on UX and app-store releases.",
       "I built TruLeads, which sorts leads by how agents have actually interacted with them and lifted agent conversion by 20%, and ProConnect, where about 10,000 agents share listings and coordinate deals over real-time chat. Reworking key mobile flows with the product team brought 15% more app downloads.",
     ],
     engineeringNotes: {
-      title: "ProConnect™ architecture notes",
+      title: "ProConnect architecture notes",
       items: [
         {
           label: "Dynamic validation & query builder",
@@ -328,7 +380,7 @@ export const experiences: ExperienceItem[] = [
       ],
     },
     externalLinks: [
-      { href: "https://apps.apple.com/pk/app/profolio/id1450925753", label: "App Store" },
+      { href: "https://apps.apple.com/app/profolio/id1450925753", label: "App Store" },
       { href: "https://play.google.com/store/apps/details?id=com.bayut.bayutpro&hl=en_US", label: "Google Play" },
     ],
     techStack: ["React Native", "TypeScript", "Laravel", "Elasticsearch", "AWS"],
@@ -342,12 +394,14 @@ export const experiences: ExperienceItem[] = [
 export const projects: ProjectItem[] = [
   {
     id: "multi-agent-cad",
+    codePrivate: true,
     title: "Can small open source models write CAD?",
     category: "Applied LLMs",
     isFeatured: true,
     summary:
-      "A three-person university project: can small open source models turn a sentence like \"a box 80 × 50 × 30 mm\" into a working 3D CAD model?",
-    role: "I built the FastAPI backend and the Next.js frontend: type a request, see the part in 3D, download the files.",
+      "Can small open-source LLMs turn a plain-English spec like \"a box 80 × 50 × 30 mm\" into an executable 3D CAD model? Built in a three-person M.Sc. research team and scored against ground-truth STL geometry.",
+    role: "I built the FastAPI backend and the Next.js + Three.js frontend: type a request, inspect the generated part in 3D, and export STEP, STL, or PNG files.",
+    metrics: "3 open-source LLMs · 5 CAD tasks · 10 runs per configuration",
     architecture: [
       "Understand: turns the request into a checklist of features and dimensions.",
       "Build: writes CAD code in Python (CadQuery) and runs it safely to produce 3D files.",
@@ -357,11 +411,11 @@ export const projects: ProjectItem[] = [
   },
   {
     id: "body-posture-classifier",
-    codePrivate: true,
+    githubUrl: "https://github.com/talhamasood22/Body-Posture-Classifier",
     title: "Real-time body posture classifier",
     category: "Computer vision",
     isFeatured: false,
-    highlights: ["Toyota Smart Home · 14,099 videos", "99 3D pose landmarks", "95% accuracy"],
+    highlights: ["Toyota Smart Home · 14,099 videos", "33 3D landmarks (99 coords)", "95% accuracy"],
     summary:
       "Classifies sitting, standing and lying postures from ordinary camera video at 95% accuracy. Trained on 14,099 domestic-activity clips from the Toyota Smart Home dataset with resampling for class imbalance, extracting 33 MediaPipe 3D pose landmarks per frame for a Manhattan-distance weighted k=3 KNN classifier, then smoothing frame predictions with sliding-window majority voting into duration segments.",
     techStack: ["Python", "MediaPipe", "scikit-learn", "OpenCV"],
@@ -454,8 +508,8 @@ export const skills: SkillCategory[] = [
     id: "languages",
     category: "Languages",
     summary:
-      "TypeScript most days, Python wherever there's data or a model involved.",
-    skills: ["TypeScript", "Python", "PHP"],
+      "TypeScript most days, Python wherever there's data or a model involved, plus SQL and PHP in production backends.",
+    skills: ["TypeScript", "JavaScript", "Python", "SQL", "PHP"],
   },
   {
     id: "frontend-mobile",
@@ -495,7 +549,7 @@ export const skills: SkillCategory[] = [
       "Docker",
       "GitHub Actions",
       "Terraform",
-      "Google Cloud Run",
+      "Google Cloud Platform (Cloud Run)",
       "AWS (S3, EC2, RDS, DMS)",
       "Jenkins",
       "Apptainer",
@@ -510,6 +564,7 @@ export const skills: SkillCategory[] = [
     skills: [
       "Agent pipelines",
       "vLLM",
+      "Prompt engineering",
     ],
   },
   {
@@ -530,11 +585,12 @@ export const skills: SkillCategory[] = [
 
 export const contactForm = {
   title: "Write a message",
-  intro: "Fill this in and it opens as a ready-to-send draft in your email app.",
+  intro: "Fill this in to open a pre-filled draft in your mail app, or copy it straight to your clipboard.",
 };
 
 /** Suggestions for the subject field; the visitor can still type anything. */
 export const formSubjects: string[] = [
+  "Master's thesis or working-student role",
   "Full-stack engineering role",
   "Platform or developer tools role",
   "LLM / applied AI role",

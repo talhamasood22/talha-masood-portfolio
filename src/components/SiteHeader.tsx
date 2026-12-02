@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Download, Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Download, Mail, Menu, X } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons";
 import type { NavItem } from "@/data/portfolio";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -12,8 +13,6 @@ import { scrollToTop } from "@/lib/scroll";
 
 const DRAWER_ID = "site-navigation";
 const HERO_TITLE_ID = "hero-heading";
-
-const noopSubscribe = () => () => {};
 
 /** Section links point at the home page, so they also work from the 404. */
 const toHome = (href: string) => (href.startsWith("#") ? `/${href}` : href);
@@ -25,6 +24,7 @@ export interface SiteHeaderProps {
   resumeUrl: string;
   github: string;
   linkedin: string;
+  email?: string;
 }
 
 /**
@@ -43,8 +43,9 @@ export function SiteHeader({
   resumeUrl,
   github,
   linkedin,
+  email,
 }: SiteHeaderProps) {
-  const headerRef = useRef<HTMLElement>(null);
+  const pathname = usePathname();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -52,13 +53,9 @@ export function SiteHeader({
   const dockNameRef = useRef<HTMLSpanElement>(null);
   const dockRoleRef = useRef<HTMLSpanElement>(null);
 
-  // Only a page with a hero title hands the name off; anywhere else (the
-  // 404) the name is in the bar from the start. The server assumes a hero.
-  const hasHero = useSyncExternalStore(
-    noopSubscribe,
-    () => document.getElementById(HERO_TITLE_ID) !== null,
-    () => true
-  );
+  // Only the home page has a hero title that hands the name off; anywhere else
+  // (e.g. 404) the name is docked in the bar from the start.
+  const hasHero = pathname === "/";
   const [heroGone, setHeroGone] = useState(false);
   // Large screens with motion: the hero name and title travel into the pill
   // and the pill is "docked" exactly when they arrive (see the morph effect).
@@ -110,7 +107,7 @@ export function SiteHeader({
       observer?.disconnect();
       query.removeEventListener("change", observe);
     };
-  }, [hasHero]);
+  }, [pathname]);
 
   // The morph. The hero's name and title move and shrink from where they sit
   // in the hero to the matching text in the pill, scrubbed by scroll. Both
@@ -175,7 +172,8 @@ export function SiteHeader({
     // into the pill.
     const placeAt = (g: Path, p: number, scrollY: number, ex: number, ey: number) => {
       const e = p * p * (3 - 2 * p);
-      const s = 1 + (g.tw / g.W - 1) * e;
+      const ratio = g.W > 0 ? g.tw / g.W : 1;
+      const s = 1 + (ratio - 1) * e;
       const naturalTop = g.T - scrollY;
       const x = g.L + (g.tx - g.L) * ex;
       // Blend vertical centres (natural → pill), so the line boxes line up.
@@ -207,6 +205,7 @@ export function SiteHeader({
     // page's own scroll already accounted for, so the compositor only has to
     // interpolate between them.
     const writeKeyframes = () => {
+      if (paths.length < 2 || paths.some((p) => p.W <= 0 || p.H <= 0)) return;
       if (!sheet) {
         sheet = document.createElement("style");
         sheet.dataset.heroMorph = "";
@@ -317,7 +316,7 @@ export function SiteHeader({
       reset();
       sheet?.remove();
     };
-  }, []);
+  }, [pathname]);
 
   // Bar surface and the current section. Section offsets are cached and
   // re-measured whenever the page changes height, so scroll frames only
@@ -378,7 +377,7 @@ export function SiteHeader({
       resize.disconnect();
       window.removeEventListener("scroll", schedule);
     };
-  }, [navItems]);
+  }, [navItems, pathname]);
 
   // Close the drawer if the viewport grows past the breakpoint.
   useEffect(() => {
@@ -443,9 +442,11 @@ export function SiteHeader({
     scrollToTop();
   };
 
-  const closeMenu = () => {
+  const closeMenu = (restoreFocus = true) => {
     setIsMenuOpen(false);
-    menuButtonRef.current?.focus({ preventScroll: true });
+    if (restoreFocus) {
+      menuButtonRef.current?.focus({ preventScroll: true });
+    }
   };
   const contactLink = navItems.find((item) => item.id === "contact");
   const activeIndex = navItems.findIndex((item) => item.id === activeSection);
@@ -455,21 +456,23 @@ export function SiteHeader({
       {/* Small screens: a floating bar inset from the edges. The name rises
           into it once the hero title has scrolled away. */}
       <header
-        ref={headerRef}
         className="site-header pointer-events-none sticky top-0 z-40 px-3 pt-3 lg:hidden"
         data-docked={docked}
         data-scrolled={scrolled || isMenuOpen}
       >
         <div className="nav-bar pointer-events-auto mx-auto flex h-14 max-w-4xl items-center justify-between gap-3 rounded-panel pl-4 pr-1.5">
-          {/* The docked name. Hidden from assistive tech while the hero's
-              <h1> is the visible name, so it is never announced twice. */}
+          {/* The docked name. Hidden from assistive tech and pointer events
+              while the hero's <h1> is visible. */}
           <Link
             href="/"
             onClick={toTop}
             aria-label={`${personName}, back to top`}
             aria-hidden={!docked}
             tabIndex={docked ? undefined : -1}
-            className="focus-ring -mx-1 flex min-h-11 min-w-0 items-center rounded-chip px-1 font-display text-[1.1875rem] leading-none text-ink"
+            className={cn(
+              "focus-ring -mx-1 flex min-h-11 min-w-0 items-center rounded-chip px-1 font-display text-[1.1875rem] leading-none text-ink",
+              !docked && "pointer-events-none"
+            )}
           >
             {/* The clip window the name rises through (see globals.css). */}
             <span className="site-header__name min-w-0">
@@ -542,13 +545,14 @@ export function SiteHeader({
         className="nav-panel fixed left-5 top-1/2 z-40 hidden max-h-[calc(100dvh-2.5rem)] w-48 -translate-y-1/2 flex-col overflow-y-auto rounded-panel p-2 lg:flex"
         aria-label="Site"
       >
-        <nav aria-label="Sections">
-          <ul
-            className="nav-panel__list relative"
-            style={{ "--i": Math.max(activeIndex, 0) } as React.CSSProperties}
-            data-has-active={activeIndex >= 0}
-          >
-            <span aria-hidden="true" className="nav-panel__marker" />
+        <nav
+          aria-label="Sections"
+          className="nav-panel__list relative"
+          style={{ "--i": Math.max(activeIndex, 0) } as React.CSSProperties}
+          data-has-active={activeIndex >= 0}
+        >
+          <span aria-hidden="true" className="nav-panel__marker" />
+          <ul>
             {navItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -578,11 +582,12 @@ export function SiteHeader({
                 href={resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => track("CV Download", { placement: "nav" })}
+                onClick={() => track("CV Download", { placement: "desktop_sidebar" })}
                 className="focus-ring flex h-10 items-center justify-center gap-1.5 rounded-chip border border-field-border text-[0.9375rem] font-medium text-ink transition-colors hover:border-accent hover:text-accent"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 Download CV
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
               {contactLink && (
                 <a
@@ -603,7 +608,8 @@ export function SiteHeader({
               href={github}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${personName} on GitHub`}
+              onClick={() => track("GitHub Click", { placement: "desktop_sidebar" })}
+              aria-label={`${personName} on GitHub (opens in a new tab)`}
               className="focus-ring flex h-11 w-11 items-center justify-center rounded-chip text-faint transition-colors hover:bg-panel-raised hover:text-ink"
             >
               <GitHubIcon className="h-4 w-4" />
@@ -612,7 +618,8 @@ export function SiteHeader({
               href={linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${personName} on LinkedIn`}
+              onClick={() => track("LinkedIn Click", { placement: "desktop_sidebar" })}
+              aria-label={`${personName} on LinkedIn (opens in a new tab)`}
               className="focus-ring flex h-11 w-11 items-center justify-center rounded-chip text-faint transition-colors hover:bg-panel-raised hover:text-ink"
             >
               <LinkedInIcon className="h-4 w-4" />
@@ -626,7 +633,7 @@ export function SiteHeader({
       {isMenuOpen && (
         <div
           className="fixed inset-0 z-40 bg-[var(--scrim)] lg:hidden"
-          onClick={closeMenu}
+          onClick={() => closeMenu(true)}
           aria-hidden="true"
         />
       )}
@@ -651,7 +658,7 @@ export function SiteHeader({
           <button
             ref={closeButtonRef}
             type="button"
-            onClick={closeMenu}
+            onClick={() => closeMenu(true)}
             aria-label="Close navigation menu"
             className="focus-ring -mr-2 flex h-11 w-11 items-center justify-center rounded-chip text-muted transition-colors hover:bg-panel-raised hover:text-ink"
           >
@@ -665,7 +672,7 @@ export function SiteHeader({
               <li key={item.id} className="border-b border-hairline">
                 <a
                   href={toHome(item.href)}
-                  onClick={closeMenu}
+                  onClick={() => closeMenu(false)}
                   aria-current={activeSection === item.id ? "true" : undefined}
                   className={cn(
                     "focus-ring flex min-h-[52px] items-center rounded-chip text-lg font-medium transition-colors",
@@ -681,16 +688,51 @@ export function SiteHeader({
           </ul>
         </nav>
 
-        <a
-          href={resumeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => track("CV Download", { placement: "nav" })}
-          className="focus-ring mt-auto flex min-h-[48px] w-full items-center justify-center gap-2 rounded-chip border border-hairline-strong text-[0.9375rem] font-medium text-ink transition-colors hover:border-accent hover:text-accent"
-        >
-          <Download className="h-4 w-4" aria-hidden="true" />
-          Download CV
-        </a>
+        <div className="mt-auto space-y-3 pt-6">
+          <a
+            href={resumeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => track("CV Download", { placement: "mobile_drawer" })}
+            className="focus-ring flex min-h-[48px] w-full items-center justify-center gap-2 rounded-chip border border-hairline-strong text-[0.9375rem] font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Download CV
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+
+          <div className="flex items-center justify-center gap-2 border-t border-hairline pt-3">
+            <a
+              href={linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => track("LinkedIn Click", { placement: "mobile_drawer" })}
+              aria-label={`${personName} on LinkedIn (opens in a new tab)`}
+              className="focus-ring flex h-11 w-11 items-center justify-center rounded-chip border border-hairline text-muted transition-colors hover:border-accent hover:text-accent"
+            >
+              <LinkedInIcon className="h-4 w-4" />
+            </a>
+            <a
+              href={github}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => track("GitHub Click", { placement: "mobile_drawer" })}
+              aria-label={`${personName} on GitHub (opens in a new tab)`}
+              className="focus-ring flex h-11 w-11 items-center justify-center rounded-chip border border-hairline text-muted transition-colors hover:border-accent hover:text-accent"
+            >
+              <GitHubIcon className="h-4 w-4" />
+            </a>
+            {email && (
+              <a
+                href={`mailto:${email}`}
+                aria-label={`Email ${personName}`}
+                className="focus-ring flex h-11 w-11 items-center justify-center rounded-chip border border-hairline text-muted transition-colors hover:border-accent hover:text-accent"
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        </div>
       </div>
     </>
   );

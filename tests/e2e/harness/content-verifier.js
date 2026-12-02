@@ -145,7 +145,7 @@ function calculateJaccardSimilarity(textA, textB, shingleSize = 5) {
  * Extracts quantitative metric claims (e.g. 96%, 70%, 80%, 100K+)
  */
 function extractMetricClaims(text) {
-  const regex = /\b(?:\d+%(?:\s+reduction|\s+increase|\s+boost)?|\d+,\d+\s*(?:→|->|to)\s*\d+|\d+K\+|\d+x)\b/gi;
+  const regex = /(?:\b\d+%(?:\s+reduction|\s+increase|\s+boost)?|\b\d+,\d+\s*(?:→|->|to)\s*\d+\b|\b\d+K\+|\b\d+x\b)/gi;
   return text.match(regex) || [];
 }
 

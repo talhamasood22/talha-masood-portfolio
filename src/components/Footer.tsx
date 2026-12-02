@@ -26,7 +26,7 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               className={socialClass}
-              aria-label={`${personalInfo.name} on LinkedIn`}
+              aria-label={`${personalInfo.name} on LinkedIn (opens in a new tab)`}
             >
               <LinkedInIcon className="h-4 w-4" />
             </a>
@@ -35,17 +35,19 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               className={socialClass}
-              aria-label={`${personalInfo.name} on GitHub`}
+              aria-label={`${personalInfo.name} on GitHub (opens in a new tab)`}
             >
               <GitHubIcon className="h-4 w-4" />
             </a>
-            <a
-              href={`mailto:${personalInfo.email}`}
-              className={socialClass}
-              aria-label={`Email ${personalInfo.name}`}
-            >
-              <Mail className="h-4 w-4" aria-hidden="true" />
-            </a>
+            {personalInfo.email && (
+              <a
+                href={`mailto:${personalInfo.email}`}
+                className={socialClass}
+                aria-label={`Email ${personalInfo.name}`}
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
 

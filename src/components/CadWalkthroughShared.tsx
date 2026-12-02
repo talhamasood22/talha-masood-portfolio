@@ -12,6 +12,8 @@ export function CadModelImage({ src, alt, className }: { src: string; alt: strin
     <img
       src={src}
       alt={alt}
+      width={360}
+      height={253}
       loading="lazy"
       className={cn("block h-auto w-full rounded-lg border border-hairline bg-page", className)}
     />

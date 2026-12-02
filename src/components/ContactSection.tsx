@@ -117,8 +117,28 @@ export function ContactSection() {
           <div className="lg:col-span-7">
             <Card coreClassName="p-6 md:p-8">
               <h3 className="text-h3 font-semibold text-ink">{contactForm.title}</h3>
-              <p className="mt-1.5 text-small text-muted">{contactForm.intro}</p>
-              <ContactForm email={personalInfo.email} subjects={formSubjects} />
+              {personalInfo.email ? (
+                <>
+                  <p className="mt-1.5 text-small text-muted">{contactForm.intro}</p>
+                  <ContactForm email={personalInfo.email} subjects={formSubjects} />
+                </>
+              ) : (
+                <div className="mt-3 space-y-4">
+                  <p className="text-small text-muted">
+                    Direct email is configured at deploy time. Reach out on LinkedIn
+                    or inspect my work on GitHub in the meantime.
+                  </p>
+                  <a
+                    href={personalInfo.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="focus-ring inline-flex min-h-[44px] items-center rounded-chip bg-accent px-5 text-small font-semibold text-on-accent transition-colors hover:bg-accent-soft"
+                  >
+                    Message on LinkedIn
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </div>
+              )}
             </Card>
           </div>
         </div>

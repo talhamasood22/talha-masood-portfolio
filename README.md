@@ -1,10 +1,16 @@
 # Talha Masood — Portfolio
 
-Personal portfolio for Talha Masood, full-stack software engineer.
+Personal portfolio for **Talha Masood**, Full-Stack Software Engineer (Proxima Fusion · ex-Mercedes-Benz AG · ex-Dubizzle Labs · M.Sc. Computer Science at University of Stuttgart).
 
-**Live site:** [https://talhamasood.dev](https://talhamasood.dev)
+**Live site:** [talhamasood.dev](https://talhamasood.dev) · **Resume:** [PDF](public/Talha_Masood_Resume.pdf) · **LinkedIn:** [linkedin.com/in/talhamasood22](https://linkedin.com/in/talhamasood22)
 
 [![Portfolio screenshot](docs/screenshot.png)](https://talhamasood.dev)
+
+## Engineering Highlights
+
+- **Interactive Task-Run Lineage Graph:** Rebuilt the React Flow + Dagre task-run graph shipped at Proxima Fusion on mock data, demonstrating the lineage-preserving aggregation that cut worst-case production complexity by 96% (`1,388 → 52` nodes). Lazily loaded behind `IntersectionObserver` + `next/dynamic`.
+- **Multi-Agent CAD LLM Walkthrough & Benchmark:** Interactive step-by-step inspection of real Qwen2.5-Coder-7B / Llama-3.1-8B / Gemma-2-9B study runs, STL renders, and ground-truth ablation charts (including feedback-agent verdict accuracy).
+- **Editorial Typography & Accessibility:** Self-hosted subset WOFF2 `TeX Gyre Pagella X` paired with `Archivo` UI copy and `JetBrains Mono` metrics, WCAG AA dark/light themes, keyboard navigation, print styles, and Schema.org `Person` / `ProfilePage` JSON-LD.
 
 ## Tech Stack
 
@@ -12,7 +18,7 @@ Personal portfolio for Talha Masood, full-stack software engineer.
 - **Styling:** Tailwind CSS v4
 - **Interactive Graph:** React Flow (`@xyflow/react`) & Dagre (`@dagrejs/dagre`)
 - **Icons:** Lucide React & Simple Icons
-- **Hosting:** Vercel
+- **Hosting & Analytics:** Vercel & Vercel Analytics
 
 ## Local Development
 
@@ -27,9 +33,10 @@ Open [http://localhost:3000](http://localhost:3000).
 ### Scripts
 
 ```bash
-npm run build      # Production build
+npm run typecheck  # TypeScript strict check
 npm run lint       # ESLint
-npm run test:e2e   # End-to-end static checks
+npm run build      # Production build
+npm run test:e2e   # Static & rendered HTML E2E checks
 ```
 
 ### Deployment
